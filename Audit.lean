@@ -27,3 +27,43 @@ import MCSP
 #print axioms MCSP.fixed_header
 #print axioms MCSP.padded_code
 #print axioms MCSP.finite_mcsp_tail
+
+#print axioms Direct.splice
+#print axioms Direct.touches
+#print axioms Direct.serial_sound
+#print axioms Direct.lowerTail
+#print axioms Direct.fieldBasis
+#print axioms Direct.independent
+#print axioms Direct.tabulate
+#print axioms Direct.fieldMatrix
+#print axioms Direct.packed
+#print axioms Direct.smallTable
+#print axioms Direct.blockTail
+#print axioms Direct.finiteMCSP
+#print axioms Direct.distributional
+#print axioms Direct.roundedDistributional
+#print axioms Direct.mcsp
+#print axioms Direct.roundedMCSP
+#print Direct.Tail
+#check Direct.mcsp
+
+#print axioms Direct.rankMatrix
+#print axioms Direct.rankSource
+#print axioms Direct.rankTail
+#print axioms Direct.strongTail
+#print axioms Direct.strongMCSP
+#print axioms Direct.chunkRank
+#print axioms Direct.elementaryRank
+#print axioms Direct.recursiveTail
+#print axioms Direct.recursiveRoundedTail
+#print axioms Direct.recursiveMCSP
+#print axioms Direct.iteratedMCSP
+#print Direct.LinearRank
+#print Direct.ScaledTail
+#check Direct.strongMCSP
+#check Direct.recursiveMCSP
+#check Direct.iteratedMCSP
+#print axioms Direct.yes_iff
+#print axioms Direct.penalty_unbounded
+#print axioms Direct.iteratedTail
+#check Direct.iteratedTail

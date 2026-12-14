@@ -1,16 +1,40 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-✔ [1537/1549] Built MCSP.Density
-✔ [1538/1549] Built MCSP.Circuits
-✔ [1539/1549] Built MCSP.Rao
-✔ [1540/1549] Built MCSP.Geometry
-✔ [1541/1549] Built MCSP.Source
-✔ [1542/1549] Built MCSP.Code
-✔ [1543/1549] Built MCSP.Replay
-✔ [1544/1549] Built MCSP.Transfer
-✔ [1545/1549] Built MCSP.Machine
-✔ [1546/1549] Built MCSP.Selector
-✔ [1547/1549] Built MCSP.FiniteMCSP
-✔ [1548/1549] Built MCSP
+✔ [1536/1553] Built MCSP.Circuits
+✔ [1537/1553] Built MCSP.Density
+✔ [1538/1554] Built MCSP.Source
+✔ [1539/1554] Built MCSP.Geometry
+✔ [1540/1554] Built MCSP.Rao
+✔ [1541/1557] Built MCSP.Direct.Machine
+✔ [1543/1643] Built MCSP.Code
+✔ [1969/2149] Built MCSP.Replay
+✔ [2121/2149] Built MCSP.Direct.Counting
+✔ [2122/2149] Built MCSP.Direct.Partition
+✔ [2123/2149] Built MCSP.Transfer
+✔ [2124/2149] Built MCSP.Direct.Encoding
+✔ [2125/2149] Built MCSP.Machine
+✔ [2126/2149] Built MCSP.Direct.Touch
+✔ [2127/2149] Built MCSP.Direct.Finite
+✔ [2128/2149] Built MCSP.Selector
+✔ [2129/2149] Built MCSP.Direct.Circuit
+✔ [2130/2149] Built MCSP.FiniteMCSP
+✔ [2131/2149] Built MCSP.Direct.Arithmetic
+✔ [2132/2149] Built MCSP.Direct.Source
+✔ [2133/2149] Built MCSP.Direct.Main
+✔ [2134/2149] Built MCSP.Direct.Address
+✔ [2135/2149] Built MCSP.Direct.Matrix
+✔ [2136/2149] Built MCSP.Direct.Mux
+✔ [2137/2149] Built MCSP.Direct.Asymptotic
+✔ [2138/2149] Built MCSP.Direct.Rate
+✔ [2139/2149] Built MCSP.Direct.Bound
+✔ [2140/2149] Built MCSP.Direct.Rank
+✔ [2141/2149] Built MCSP.Direct.Limits
+✔ [2142/2149] Built MCSP.Direct.Theorem
+✔ [2143/2149] Built MCSP.Direct.Interpolate
+✔ [2144/2149] Built MCSP.Direct.Bridge
+✔ [2145/2149] Built MCSP.Direct.Strong
+✔ [2146/2149] Built MCSP.Direct.Recursion
+✔ [2147/2149] Built MCSP.Direct.Checks
+✔ [2148/2149] Built MCSP
 Build completed successfully.
 'MCSP.circuit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MCSP.xor_cost' does not depend on any axioms
@@ -39,4 +63,97 @@ Build completed successfully.
 'MCSP.fixed_header' depends on axioms: [Quot.sound]
 'MCSP.padded_code' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MCSP.finite_mcsp_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
-Audited 27 named declarations
+'Direct.splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.touches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.serial_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.lowerTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fieldBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.tabulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fieldMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.smallTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.blockTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.finiteMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.distributional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.roundedDistributional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.mcsp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.roundedMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Direct.Tail : (ℕ → ℕ) → Prop :=
+fun S =>
+  ∃ c,
+    0 < c ∧
+      (∀ (n : ℕ) (a : Direct.Seeds n (S n) (n / c)),
+          Direct.samples n (S n) (n / c) a ∈ Direct.yes (Direct.binaryAddress n) (S n)) ∧
+        ∀ {Q Γ : Type} [inst : Fintype Q] [inst : Fintype Γ] (M : Direct.Machine Q Γ) (A : ℕ),
+          ∃ C,
+            0 < C ∧
+              ∀ᶠ (n : ℕ) in Filter.atTop,
+                (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+                  {s | Direct.fast M (2 ^ n * S n / (C * n)) (Direct.samples n (S n) (n / c) s)}.card * (2 ^ n) ^ A ≤
+                    Fintype.card (Direct.Seeds n (S n) (n / c))
+Direct.mcsp {Q Γ : Type} [Fintype Q] [Fintype Γ] (M : Direct.Machine Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊),
+            Direct.accepts M y ∧ ∀ (t : ℕ) (a : Direct.Path Q Γ), Direct.Run M y t a → 2 ^ n * 2 ^ ⌊μ * ↑n⌋₊ < C * n * t
+'Direct.rankMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.rankSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.rankTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.strongTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.strongMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.chunkRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.elementaryRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.recursiveTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.recursiveRoundedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.recursiveMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.iteratedMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Direct.LinearRank : Prop :=
+∀ᶠ (n : ℕ) in Filter.atTop, ∃ D ≤ 68 * n, Nonempty (Direct.Decomp (GaloisField 2 n) D)
+def Direct.ScaledTail : (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=
+fun S f t =>
+  ∃ c,
+    0 < c ∧
+      (∀ (n : ℕ) (a : Direct.BigSeed n (S n) (n / c) (t n)),
+          Direct.bigSamples n (S n) (n / c) (t n) a ∈ Direct.yes (Direct.binaryAddress n) (S n)) ∧
+        ∀ {Q Γ : Type} [inst : Fintype Q] [inst : Fintype Γ] (M : Direct.Machine Q Γ) (A : ℕ),
+          ∃ C,
+            0 < C ∧
+              ∀ᶠ (n : ℕ) in Filter.atTop,
+                (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+                  {s | Direct.fast M (2 ^ n * S n / (C * f n)) (Direct.bigSamples n (S n) (n / c) (t n) s)}.card *
+                      (2 ^ n) ^ A ≤
+                    Fintype.card (Direct.BigSeed n (S n) (n / c) (t n))
+Direct.strongMCSP {Q Γ : Type} [Fintype Q] [Fintype Γ] (hr : Direct.LinearRank) (M : Direct.Machine Q Γ) {μ : ℝ}
+  (hp : 0 < μ) (hu : μ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊),
+            Direct.accepts M y ∧ ∀ (l : ℕ) (a : Direct.Path Q Γ), Direct.Run M y l a → 2 ^ n * 2 ^ ⌊μ * ↑n⌋₊ < C * l
+Direct.recursiveMCSP {Q Γ : Type} [Fintype Q] [Fintype Γ] (M : Direct.Machine Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊),
+            Direct.accepts M y ∧
+              ∀ (l : ℕ) (a : Direct.Path Q Γ), Direct.Run M y l a → 2 ^ n * 2 ^ ⌊μ * ↑n⌋₊ < C * Direct.penalty n * l
+Direct.iteratedMCSP {Q Γ : Type} [Fintype Q] [Fintype Γ] (M : Direct.Machine Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1)
+  (j : ℕ) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊),
+            Direct.accepts M y ∧
+              ∀ (l : ℕ) (a : Direct.Path Q Γ), Direct.Run M y l a → 2 ^ n * 2 ^ ⌊μ * ↑n⌋₊ < C * Direct.inner^[j] n * l
+'Direct.yes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.penalty_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.iteratedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Direct.iteratedTail {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) (j : ℕ) :
+  Direct.ScaledTail (Direct.dyadic μ) Direct.inner^[j] Direct.speed
+Audited 57 named declarations

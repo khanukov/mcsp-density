@@ -9,3 +9,9 @@ Twisted circuit n=4, m=4, k=5: 920 gates, all 16 addresses
 Twisted circuit n=5, m=4, k=7: 2028 gates, all 32 addresses
 Twisted circuit n=6, m=4, k=13: 3680 gates, all 64 addresses
 Twisted circuit n=8, m=8, k=19: 9536 gates, all 256 addresses
+Chunk interpolation n=2, h=2, extension degree=4, nodes=4, products=16
+Chunk interpolation n=3, h=2, extension degree=4, nodes=4, products=64
+Chunk interpolation n=4, h=3, extension degree=6, nodes=4, products=256
+Chunk interpolation n=5, h=3, extension degree=6, nodes=4, products=1024
+Chunk interpolation n=6, h=3, extension degree=6, nodes=6, products=4096
+Chunk interpolation n=8, h=4, extension degree=8, nodes=6, products=65536

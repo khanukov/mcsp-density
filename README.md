@@ -1,34 +1,48 @@
 # Block independence and time lower bounds for small-threshold MCSP
 
-**Research draft 0.1.0 · 14 December 2026 · partial Lean 4 verification**
+**Research draft 0.2.0 · 14 December 2026 · Lean 4.19.0**
 
-[Read the paper](paper/mcsp-density.pdf) · [LaTeX](paper/mcsp-density.tex) · [Verification scope](docs/VERIFICATION.md) · [Related work](docs/RELATED_WORK.md) · [Archiving](docs/ARCHIVING.md)
+[Paper](paper/mcsp-density.pdf) · [LaTeX](paper/mcsp-density.tex) · [Proof map](docs/VERIFICATION.md) · [Prior work](docs/RELATED_WORK.md) · [Archiving](docs/ARCHIVING.md) · [CI](https://github.com/khanukov/mcsp-density/actions)
 
-For a fixed $0 < \mu < 1$, write $N=2^n$ and $S=2^{\lfloor\mu n\rfloor}$. The paper gives a proof of an $\Omega(NS)$ lower bound on the shortest accepting branch of exact MCSP. The machine has a separate one-way input and one blank work tape with a single head. On a specific distribution supported on YES instances, the probability of a branch of length at most $cNS$ is at most $N^{-A}$ for every fixed $A>0$ and a suitable constant $c>0$ depending on the machine, $A$ and $\mu$. The exponent tends to one as $\mu$ decreases. The result does not separate P and NP.
+Let $N=2^n$ and $S=2^{\lfloor\mu n\rfloor}$ with fixed $0<\mu<1$. A machine has a separate one-way read-only input and one initially blank work tape with a single head and a fixed finite alphabet. It recognizes exactly the truth tables of Boolean circuits of size at most $S$. Time on a YES word means the length of the shortest accepting branch.
 
-## How the argument works
+## What the code proves
 
-1. Choose a spatial shift for each trace. Start a new local epoch after every $k$ blocks read in a strip. An epoch may include many visits. Two adjacent epochs share a strip snapshot.
-2. Combining compatible visits gives an accepted rectangle. Encoding each record once bounds the probability of seeing any rare record. On a single good trace the rectangle gives a lower bound on acceptance density.
-3. A cached block of $m=\Theta(\log N)$ bits increases usable information per epoch from $k$ to $mk$, while a boundary still costs $O(\log N)$ bits.
-4. Use uniform polynomial coefficients and fold the low-address selector into the second power list before binary matrix synthesis. A published linear multiplication-rank bound gives $k=\Theta_\mu(S)$. The elementary single-matrix version already gives $\Omega(NS/\log N)$ in the block model.
+| Bound | Lean status | Declarations |
+|---|---|---|
+| $\Omega(NS/\log N)$ | End to end | [mcsp, distributional](MCSP/Direct/Theorem.lean) |
+| $\Omega(NS/\log\log N)$ and every fixed further iterate | End to end | [recursiveMCSP, iteratedMCSP](MCSP/Direct/Recursion.lean), [iteratedTail](MCSP/Direct/Checks.lean) |
+| $\Omega(NS)$ | One explicit external hypothesis on multiplication in finite fields | [LinearRank, strongMCSP, strongTail](MCSP/Direct/Strong.lean) |
 
-The work develops the D2699–D2702 and D2762–D2764 project notes. The block result is an extension of their one-bit arguments. Prior work and limitations appear in the paper. This draft has not been peer reviewed.
+For the second row define $H(n)=2(1+\lfloor\log_2 n\rfloor)$. For every **fixed** integer $j\ge0$ the denominator is $H^{\circ j}(n)$, with the zero-fold iterate equal to $n$. The constant can depend on $j$. One specific distribution of YES words works for all fixed machines, all tail exponents and all these iterates. For each integer $A>0$ a suitable constant $C>0$ gives, eventually,
 
-## Verify locally
+$$
+\Pr[T_M^+(X)\le NS/(C H^{\circ j}(n))]\le N^{-A}.
+$$
 
-Use Elan, Git, Python 3.10 or newer and a POSIX environment with Bash. The toolchain and Mathlib revision are pinned. The first build requires access to Lean, GitHub and the Mathlib cache.
+Probability is the fraction of uniform polynomial seeds, counting repeated outputs. The exact integer inequalities appear in [the audit](docs/lean-audit.txt). The code also proves the recursive tail for $S=\lfloor 2^{\mu n}\rfloor$. No claim covers two-sided error, unrestricted work tapes or a separation of P and NP.
+
+The strongest paper bound uses a published theorem. In Lean the remaining input is that multiplication in $\mathbb F_{2^n}$ eventually admits a binary bilinear decomposition of length at most $68n$. The recursive proof gives an explicit loss that tends to infinity. The formal statement [penalty_unbounded](MCSP/Direct/Checks.lean) makes the distinction precise.
+
+## Proof outline
+
+1. Compile actual accepting paths into strip records and splice them at individual machine transitions. Counting bad fibers on a uniform seed space converts local recombination into a bound on the fraction of fast seeds.
+2. Charge each partially covered input block to a switch or EOF. This uses the original bit input and allows a source uniform on sets meeting few aligned blocks.
+3. Use polynomial interpolation on the high address bits and a multiplexer on the low bits. Tabulate binary parities of grouped input coordinates and count the resulting AND, OR and NOT gates, including all field operations.
+4. Recursively multiply in smaller fields by interpolating chunk products. The same circuit and machine proofs accept any improved decomposition.
+
+## Reproduce
+
+Use Git, Bash 4+, Python 3.10+, and Elan with the pinned Lean toolchain. The first run needs network access to the toolchain and Mathlib cache.
 
 ```sh
-lake exe cache get Mathlib.LinearAlgebra.Lagrange Mathlib.Data.Fintype.Powerset Mathlib.Data.Fintype.Pi Mathlib.Data.Fintype.BigOperators Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Tactic.Positivity Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
+bash scripts/cache.sh
 bash scripts/audit.sh
 bash scripts/test.sh
 ```
 
-The audit builds the package and checks the axiom reports for 27 named declarations. The Python tests use only the standard library. The [build transcript](docs/lean-audit.txt) and [test transcript](docs/tests.txt) describe a local run. The CI workflow is provided separately. To rebuild the paper, run `cd paper && tectonic mcsp-density.tex` or use a standard LaTeX installation with `latexmk -pdf mcsp-density.tex`.
+The Lean audit builds all modules, checks 57 named declarations for unexpected axioms and prints the main theorem types. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
 
-## What Lean establishes
+## Provenance
 
-The most specialized theorem is [finite_mcsp_tail](MCSP/FiniteMCSP.lean). It derives a bound on the number of fast polynomial seeds and the existence of a hard YES table from explicit hypotheses. The compiler producing all local records for an arbitrary machine, uniform construction of the applicable code, and the full gate-count construction still require formal proofs. The external rank theorem and the asymptotic extraction are also outside the Lean proof. A green build does not verify the headline theorem end to end.
-
-Dmitry Khanukov initiated the research project. AI assistance was used for the mathematical reconstruction, new arguments, formalization, tests and writing. See [archiving notes](docs/ARCHIVING.md) for attribution, rights and version status.
+The project was initiated by Dmitry Khanukov. Version 0.2.0 develops the D2699–D2702 and D2762–D2764 notes and adapts [earlier Lean code](https://github.com/khanukov/mcsp-adaptive-splicing/tree/201acedf3e08d93886e1c2b9c8bdd6131a213bef) from this research project. [The proof map](docs/VERIFICATION.md) distinguishes the two implementations and the remaining hypothesis. AI assistance was used in proof development, formalization, testing and writing. The manuscript has not undergone independent peer review.
