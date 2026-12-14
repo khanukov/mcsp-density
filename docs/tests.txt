@@ -1,0 +1,11 @@
+Legal replay {'all_accepting_paths': 2208, 'budgets': 4608, 'changed': 191868, 'global_codes': 1042, 'resumed': 2042, 'silent_parts': 3072, 'splices': 196476, 'steps': 1377539}
+Omitted in would falsely accept (0, 1)
+Omitted out would falsely accept (1, 0)
+Omitted cache would falsely accept (0, 1)
+GF(2^2), m=2, k=2: 16 seeds, 4 uniform projections
+GF(2^3), m=2, k=2: 64 seeds, 11 uniform projections
+GF(2^4), m=4, k=2: 256 seeds, 11 uniform projections
+Twisted circuit n=4, m=4, k=5: 920 gates, all 16 addresses
+Twisted circuit n=5, m=4, k=7: 2028 gates, all 32 addresses
+Twisted circuit n=6, m=4, k=13: 3680 gates, all 64 addresses
+Twisted circuit n=8, m=8, k=19: 9536 gates, all 256 addresses

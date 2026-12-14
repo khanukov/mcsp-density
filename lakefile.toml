@@ -1,0 +1,16 @@
+name = "MCSP"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["MCSP"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "MCSP"

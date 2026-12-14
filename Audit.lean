@@ -1,0 +1,29 @@
+import MCSP
+
+#print axioms MCSP.circuit_count
+#print axioms MCSP.xor_cost
+#print axioms MCSP.rao
+#print axioms MCSP.rao_choose
+#print axioms MCSP.block_surjective
+#print axioms MCSP.block_fair
+#print axioms MCSP.twisted_tensor
+#print axioms MCSP.good_shift
+#print axioms MCSP.epoch_bound
+#print axioms MCSP.charge
+#print axioms MCSP.budget_small
+#print axioms MCSP.Machine.lift_path
+#print axioms MCSP.Machine.accepts_of_executes
+#print axioms MCSP.replay_runs
+#print axioms MCSP.splice
+#print axioms MCSP.assemble
+#print axioms MCSP.rectangle
+#print axioms MCSP.kraft
+#print axioms MCSP.projection_count
+#print axioms MCSP.good_seed
+#print axioms MCSP.density
+#print axioms MCSP.block_tail
+#print axioms MCSP.selector_onto
+#print axioms MCSP.twisted_block_fair
+#print axioms MCSP.fixed_header
+#print axioms MCSP.padded_code
+#print axioms MCSP.finite_mcsp_tail

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this research artifact by version and describe its verification scope."
+title: "Block independence and time lower bounds for small-threshold MCSP"
+type: software
+version: "0.1.0"
+authors:
+  - family-names: Khanukov
+    given-names: Dmitry
+abstract: >-
+  Research draft and partial Lean 4 formalization of a finite density inequality
+  for one-work-tape machines. Includes a polynomial source with uniform blocks,
+  a certificate-conditional MCSP consequence, and executable finite tests.
+keywords:
+  - circuit complexity
+  - minimum circuit size problem
+  - one-tape Turing machines
+  - bounded independence
+  - Lean 4

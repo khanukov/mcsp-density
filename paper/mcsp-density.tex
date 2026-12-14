@@ -1,0 +1,581 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153955}
+\definecolor{sea}{HTML}{006859}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=ink,citecolor=sea,
+  pdftitle={Block independence and time lower bounds for small-threshold MCSP}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ink}Block independence and MCSP}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Research draft\enspace /\enspace 14 December 2026}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\mc}{\mathsf{MCSP}}
+\newcommand{\TT}{\mathrm{TT}}
+\newcommand{\cc}{\mathrm{CC}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\br}[1]{\left\lvert #1\right\rvert}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{sea}COMPUTATIONAL COMPLEXITY\quad / \quad WORKING PAPER \quad 0.1.0}
+\par\vspace{9pt}
+{\noindent\LARGE\bfseries\color{ink}Block independence and time lower bounds\\[3pt]
+for small-threshold MCSP\par}
+\vspace{6pt}
+\noindent{\large Dmitry Khanukov\quad{\small\itshape Research project}}\hfill 14 December 2026
+\par\noindent{\color{sea}\rule{\linewidth}{0.9pt}}
+\begin{abstract}
+We study exact recognition of truth tables of circuits of size at most
+$S=2^{\lfloor\mu n\rfloor}$, with $N=2^n$ and fixed $0<\mu<1$.
+For a nondeterministic machine with one work head and a separate one-way
+input, we give a distribution on YES instances on which the shortest
+accepting time is $\Omega(NS)$ except with inverse-polynomial probability.
+The proof bounds the density of an acceptance set by combining local
+computations across visits to a work-tape strip. A polynomial source
+makes any $k=\Theta_\mu(S)$ blocks of $\Theta(n)$ bits independent and uniform. Selecting one bit of a block inside a
+power table keeps the fixed-seed circuit cost within $S$. This removes a
+factor of $\log N$ from the single-bit application. The argument uses a
+published uniform rank bound for multiplication in finite fields. We give
+an elementary alternative with lower bound $\Omega(NS/\log N)$.
+The accompanying Lean development verifies parts of the proof.
+\end{abstract}
+
+\section{The result and the model}
+All logarithms are binary. A truth table lists the values on the $n$-bit
+addresses in increasing binary order. Let $Y_{n,S}$ denote the tables of
+Boolean circuits with at most $S$ gates. We count each AND, OR and NOT gate,
+with fan-in two, two and one respectively. Wires, fan-out, input variables
+and constants are free. A threshold is fixed for each length. No threshold
+tape or external witness tape is available.
+
+The machine has fixed finite control and one blank, semi-infinite work
+tape with a head initially at zero. A step reads and writes only the current
+work cell and moves by at most one, with reflection by staying at zero.
+There is a separate one-way, read-only input head, which may stay put.
+The end marker repeats. A branch accepts by reaching a designated halting
+state. Infinite branches do not witness acceptance. Exact recognition means
+existence of an accepting branch precisely on $Y_{n,S}$. Write $T_M^+(x)$ for
+the length of the shortest accepting branch, or infinity when none exists.
+
+\begin{theorem}[Main claim]\label{thm:main}
+Fix $0<\mu<1$, $N=2^n$ and $S=2^{\lfloor\mu n\rfloor}$. There are distributions
+$X_n$ supported on $Y_{n,S}$ such that for every fixed exact machine $M$
+as above and every $A>0$ there exist $c>0$ and $n_0$ such that for all
+$n\ge n_0$,
+\[
+       \Pr_{x\sim X_n}\big[T_M^+(x)\le cNS\big]\le N^{-A}.
+\]
+In particular the worst-case lower bound is $\Omega_{M,\mu}(NS)$, including
+for deterministic machines. The same conclusions hold with
+$S=\lfloor 2^{\mu n}\rfloor$ by choosing the source for that threshold.
+\end{theorem}
+
+\newpage
+\topic{Why blocks matter}
+Suppose we have exact independence on any $k$ input symbols. A strip can
+hold a small constant fraction of the information in $k$ symbols. Crossing
+a strip boundary costs $O(\log N)$ bits in the proof. With bit symbols this
+gives time $\Omega(Nk/\log N)$. With symbols of $m=\Theta(\log N)$ bits, the
+strip can be $m$ times wider. The machine can cache one symbol for
+$O(\log N)$ extra bits per boundary. It remains to realize these blocks by
+small Boolean circuits. Section~\ref{sec:source} does so by multiplying one
+power table by an address-dependent field element.
+
+\topic{Scope}
+The bound concerns exact acceptance and the distribution specified below.
+It does not cover two-sided error, a rewinding input, extra work heads or
+RAM. The exponent $1+\mu$ approaches one with $\mu$. In particular this
+does not exclude $O(N^{1.01})$ for $\mu\le 0.01$, and does not establish the
+small-parameter hypothesis of the magnification result in
+\cite[Theorem~1]{chmy}. No separation of P and NP follows.
+
+\section{A finite density inequality}\label{sec:density}
+Write $B$ for the number of input blocks and $m\ge1$ for their bit length,
+so $N=mB$. The alphabet is $\{0,1\}^m$. For the finite argument a machine may
+depend on the length. In one transition it either consumes exactly the next
+whole block, tests EOF at cursor $B$, or makes a silent step independent of
+unread data. Its finite control $Q$ includes all persistent registers, and
+it must consume the input before accepting. All actions refer to the
+source work cell before the move. State, work position and number of
+consumed blocks form the boundary triple. Let $\Gamma$ be the work alphabet,
+$g=\max(1,\lceil\log|\Gamma|\rceil)$, and $\mathcal A_H$ the set accepted by
+some branch of at most $H$ steps. Distinct words are counted once.
+
+\begin{theorem}[Finite transfer]\label{thm:finite}
+Take integers $B,m,H,w\ge1$, $1\le k\le B$, $t\ge0$.
+Suppose $X$ is uniform on projections onto any at most $k$ distinct blocks.
+Define
+\begin{align}
+ L&=\lceil\log(H+B+w+|Q|+2)\rceil,\nonumber\\
+ K&=2gw\lfloor B/k\rfloor+
+ (14L+t)(1+\lfloor H/w\rfloor+\lfloor B/k\rfloor).\label{eq:cost}
+\end{align}
+If $\Pr_X[\mathcal A_H]>2^{-t}$, then
+$2^{mB}\le|\mathcal A_H|\,2^K$.
+\end{theorem}
+
+We prove this in three steps. Fix one short accepting trace for each word in
+$D=\operatorname{supp}(X)\cap\mathcal A_H$. The choices can be arbitrary.
+Write $p_u$ for the work position and $i_u$ for the number of blocks consumed
+at time $u$, including the final configuration. There is no padding.
+
+\subsection{Geometry and encoding}
+Give cell $p$ strip number $\lfloor(p+a)/w\rfloor$, for $0\le a<w$. For a
+move between $p$ and $p+1$, exactly one shift puts the two cells in distinct
+strips, since $p+a+1$ runs through every residue modulo $w$. The reverse
+move has the same property and a stay crosses nothing. Summing over moves
+and then averaging gives a shift with at most $\lfloor H/w\rfloor$ crossings.
+Choose it separately for each trace.
+
+For each strip $s$ keep a cumulative count of the blocks consumed on steps
+whose source lies in $s$. A step in $s$ belongs to part $(s,e)$ if its
+\emph{prior} local count divided by $k$ has floor $e$. A run is a maximal
+consecutive string of steps of one part. The counter persists through
+visits to other strips. All steps count, even those with no input.
+Let $J$ be the number of adjacencies between epochs in the same strip and
+$R$ the total number of runs. For a strip with $b_s$ consumed blocks, each
+new active epoch requires another $k$ blocks. Thus
+\begin{equation}
+ J\le\sum_s\lfloor b_s/k\rfloor\le\lfloor B/k\rfloor,\qquad
+ R\le1+\lfloor H/w\rfloor+J. \label{eq:runs}
+\end{equation}
+Indeed, a new run begins after a crossing or a change of epoch in place.
+A final crossing only makes the estimate weaker.
+
+One record $r$ describes a whole part, including nonconsecutive runs.
+Its header contains the shift, strip, epoch, positive run count and two
+flags for the existence of earlier and later epochs in that strip.
+Each run stores its half-open time interval $[u,v)$ and the boundary
+triples at $u$ and $v$. The incoming snapshot is the strip immediately before
+the first step if an earlier epoch exists. The outgoing snapshot is the
+strip immediately after the last step if a later epoch exists. The two
+snapshots at any adjacency agree because other strips cannot write here.
+The first epoch starts blank. A last epoch needs no outgoing snapshot.
+
+All integer fields fit in $L$ bits. Each snapshot uses at most $gw$ bits.
+The header costs $4L+2\le6L$, a run $8L$. With $\ell(r)$ the code length,
+\[
+        \sum_{r\text{ on a trace}}\ell(r)\le 14LR+2gwJ .
+\]
+The header fixes all remaining lengths, since strip width follows from
+the shift and strip number. Consequently the set of \emph{all distinct
+active records on all traces} has a single prefix-free code. Its first
+run already encodes its first time, so a record occurs at most once per
+trace. Extending each code to a common maximum length gives disjoint
+sets of padded strings. Hence $\sum_r 2^{-\ell(r)}\le1$ without a union
+over possible first times. Absence is never encoded.
+
+\subsection{Recombination}
+The record fixes the set of block coordinates
+$I_r=\bigcup_{[u,v)}[i_u,i_v)$. These intervals are disjoint as sets of
+consumed indices, $|I_r|\le k$, and records on a trace partition the
+$B$ coordinates. Let $V_r$ be the projections to $I_r$ of the words in
+$D$ whose chosen traces contain $r$. If $I_r$ is empty, $V_r$ consists of
+the empty assignment.
+
+\begin{lemma}[Replay]\label{lem:replay}
+For any one base trace with records $P$, independent choices from
+$\{V_r:r\in P\}$ produce distinct words in $\mathcal A_H$. In particular
+$\prod_{r\in P}|V_r|\le|\mathcal A_H|$.
+\end{lemma}
+\begin{proof}
+Choose one donor trace per record realizing the requested projection.
+Paste these projections on the base partition. Follow the base run
+schedule and execute the donor's instructions for each whole run.
+At the start of each run the global boundary triple agrees with the donor,
+because consecutive runs give the same base triple at their common endpoint.
+
+For the memory invariant, a strip before its first visit is blank. Between
+two runs of one part its contents remain exactly the private memory left
+by that donor. Indeed, in both traces no other step in the gap can write
+there. A different epoch of that strip cannot intervene because epoch
+numbers never decrease. At a change of epoch the old donor supplies the
+outgoing base snapshot and the new donor requires the identical incoming
+snapshot. These are the only possibilities for the next use of the strip.
+
+During a run, induction on transitions now gives the donor's control and
+local strip contents. Each consumed block is in $I_r$, an EOF test sees the
+same cursor, and a silent transition observes no unread block. The donor's
+nondeterministic instruction is legal. A last write affects the source
+strip even when its move exits. This proves both invariants at the next
+boundary. The final triple is accepting and the length is that of the base.
+An accepting branch suffices, regardless of the chosen trace for the pasted
+word. Different tuples differ on some block of the partition.
+\end{proof}
+
+\subsection{Selecting a single trace}
+For each record let $p_r$ be the \emph{unconditional} probability that
+the sample lies in $D$ and its chosen trace contains $r$. This event implies
+membership of its projection in $V_r$, so
+\[
+ p_r\le |V_r|\,2^{-m|I_r|}.
+\]
+Independence is applied separately to the fixed coordinates of each record.
+There is no independence assumption after conditioning on the trace.
+Call $r$ rare if $p_r<2^{-\ell(r)-t}$. The probability of seeing any rare
+record is at most $2^{-t}\sum_r 2^{-\ell(r)}\le2^{-t}$. Under the hypothesis
+of Theorem~\ref{thm:finite} some base therefore has no rare record. On that
+base multiply $2^{m|I_r|}\le |V_r|2^{\ell(r)+t}$ and use
+Lemma~\ref{lem:replay}, $|P|\le R$, and \eqref{eq:runs}. This gives
+\[
+  2^{mB}\le |\mathcal A_H|\,2^{\,2gwJ+(14L+t)R}\le|\mathcal A_H|\,2^K.
+\]
+This proves Theorem~\ref{thm:finite}. Rectangles for different bases may
+overlap. The argument works with arbitrary finite weights and in particular
+with repeated outputs of a uniform seed.
+
+\section{From block transfer to a time bound}
+\begin{corollary}[Sparse languages]\label{cor:sparse}
+Let $N=mB$ tend to infinity, with $1\le m=O(\log N)$, and let $Y_N$ be
+sets of words with $\log |Y_N|\le(1-\eps)N$ for fixed $0<\eps\le1$.
+Suppose $X_N$ is supported on $Y_N$ and uniform on every projection to
+at most $k\le B$ blocks, with $mk/\log N\to\infty$. For every fixed
+exact machine on the ordinary bit input and every $A>0$, the shortest
+accepting time is at least $cNmk/\log N$ with probability at least
+$1-N^{-A}$ for all sufficiently large lengths. Here $c>0$ can depend on
+the machine, $A$, $\eps$ and the constant bounding $m/\log N$.
+\end{corollary}
+\begin{proof}
+Simulate the ordinary machine with a length-dependent block reader.
+Load a block into control using a stationary work step, initially or when
+the previous block is exhausted. Store the current offset in that block.
+The physical block cursor points to the next unloaded block. Simulate
+every logical step with the cached bit, preserving its nondeterministic
+choice and work action. On a logical input stay leave the offset unchanged.
+On an advance increment it, requesting a load only on exhaustion. Cache
+EOF permanently when a load encounters the marker. On early acceptance,
+discard the remainder of any cached block and consume all remaining blocks
+up to EOF without changing the work tape. Only then accept. The finite
+control has $O_M((m+1)2^m)$ states, including the load and drain modes.
+Each accepting branch of length $T$ produces one of length at most
+$T+B+3$, and deleting the auxiliary actions recovers a legal original
+acceptance. This proves both completeness of the simulation and soundness
+of short hybrid acceptances. A two-sided work tape indexed by the integers
+can also be folded into two tracks at the origin with a finite side flag.
+
+For the resulting machine take
+\[
+ w=\left\lfloor \frac{\eps mk}{16g}\right\rfloor,\qquad
+ H=\left\lfloor c_0\frac{Nmk}{\log N}\right\rfloor,\qquad
+ t=\lceil A\log N\rceil
+\]
+with $0<c_0\le1$ to be fixed. Eventually $w\ge\eps mk/(32g)$ and
+$1\le H\le N^2$. The state bound gives $14L+t\le C_A\log N$ for a
+constant independent of $c_0$. Bound the three terms of \eqref{eq:cost} by
+\begin{align*}
+ 2gw\lfloor B/k\rfloor &\le \eps N/8,\\
+ (14L+t)(1+\lfloor B/k\rfloor)&\le C_A\log N(1+N/(mk))=o(N),\\
+ (14L+t)\lfloor H/w\rfloor&\le (32gC_Ac_0/\eps)N .
+\end{align*}
+Taking $c_0\le\eps^2/(128gC_A)$ gives $K<\eps N$ eventually.
+Soundness gives $|\mathcal A_H|\le |Y_N|$. Theorem~\ref{thm:finite} would
+then contradict $2^N\le|\mathcal A_H|2^K$ if short acceptance had
+probability greater than $2^{-t}$. Since $H/N\to\infty$, decreasing the
+constant absorbs the simulation overhead. On the support there exists an
+accepting branch, so excluding any short witness bounds the shortest one.
+\end{proof}
+
+\topic{A movement variant}
+For time-independent local rules one may instead restrict the number of
+actual work-head moves to $H$, allowing unbounded finite pauses. In each
+run record replace both times by the cumulative move counts at its endpoints.
+The head never exceeds $H$, and the run count is at most $1+H+B$,
+so all fields still fit. Within a part the ordered list distinguishes even
+visits with identical move and cursor counts. Select one finite witness
+per word. Replay each donor run by its ordinal within that list, with its
+own finite duration. No clock is consulted. The boundary triples still
+match, and the prescribed differences of move counts telescope to the base
+total. The strip and memory induction is unchanged. The cache simulation
+adds zero work moves. This gives the same lower bound for the minimum
+number of actual work moves on an accepting branch. This variant is
+outside the timed formalization.
+
+\section{An independent block source with small circuits}\label{sec:source}
+Let $m$ be a power of two with $1\le m\le n$ and $B=2^n/m$.
+Take $F=\F_{2^n}$ in a fixed polynomial basis. For an address with integer
+value $mx+t$, use the high bits as a zero-extended field vector $x$ and
+the low bits as $0\le t<m$. The $B$ block addresses are distinct in $F$.
+Choose independent basis elements $e_0,\ldots,e_{m-1}$ over $\F_2$ and a
+nonzero binary linear functional $\lambda$ on $F$. For uniform
+$a\in F^k$, $1\le k\le B$, put
+\begin{equation}
+ P_a(x)=\sum_{d=0}^{k-1}a_dx^d,\qquad
+ G_a(mx+t)=\lambda\big(e_tP_a(x)\big). \label{eq:source}
+\end{equation}
+Every circuit below fixes $a$. The input of the circuit is just the
+$n$-bit address.
+
+\begin{lemma}[Projection law]\label{lem:projection}
+The $B$ blocks of $G_a$ are exactly $k$-wise uniform over $\{0,1\}^m$.
+\end{lemma}
+\begin{proof}
+For $j\le k$ distinct nodes the evaluation map $F^k\to F^j$ is linear
+and onto by Lagrange interpolation with degree less than $j$. Uniform
+coefficients give uniform evaluations since all fibers are translates.
+The functionals $y\mapsto\lambda(e_ty)$ are independent. A nontrivial
+binary relation would give $\lambda(ey)=0$ for every $y$ with $e\ne0$,
+impossible since multiplication by $e$ is a permutation. Thus the map
+$F\to\F_2^m$ has rank $m$. Applying it separately at the $j$ nodes
+preserves independent uniform outputs. The empty projection is automatic.
+\end{proof}
+
+\subsection{Two elementary synthesis facts}
+A field product can be computed with at most $13n^2$ Boolean gates in
+a polynomial basis. Use $n^2$ pair products, at most $n^2$ XORs for
+convolution, and at most $2n^2$ XORs for the fixed linear map reducing
+the $2n-1$ coefficients. An XOR costs four gates via
+$(a\lor b)\land\neg(a\land b)$. A field addition costs at most $4n$ gates.
+
+For a fixed binary $u\times v$ matrix, let
+$h=\max(1,\lfloor\log u\rfloor)$. Split the $v$ input bits into groups of
+at most $h$. Starting with zero, append the XOR of each existing parity
+with the next bit. This lists all parities of a group in at most $2^h$
+XORs. Each row chooses one wire per group and adds them. The total is at
+most $\lceil v/h\rceil(2^h+u)$ XORs. This is a Lupanov-style tabulation argument
+for linear circuits \cite{lup}. All choices of wires are fixed at design time.
+
+\subsection{Packing a selector without replicating the matrix}
+Set $u=\lceil\sqrt k\rceil$, $v=\lceil k/u\rceil$, padding the coefficient
+array with zeros. Compute the two lists
+\[
+ U_i=x^i\quad(0\le i<u),\qquad
+ V_j=e_t(x^u)^j\quad(0\le j<v).
+\]
+Compute $x^u$ along with the first list. The second starts with the selected
+$e_t$ and is obtained by repeated multiplication by $x^u$.
+Decoding $t$ into the one-hot basis vector takes $O(m\log(m+1))$ gates
+for the first $m$ polynomial basis elements. Thus both lists together
+cost $O(n^2\sqrt k)$, including the selector. We have
+\begin{equation}
+ G_a(mx+t)=\lambda\left(\sum_{i<u,j<v} a_{i+uj} U_i V_j\right).
+ \label{eq:twist}
+\end{equation}
+The variable selector is inside $V_j$. In particular, the coefficient
+matrices in the following argument are independent of $t$.
+
+\begin{lemma}[Fixed-seed cost]\label{lem:cost}
+There is an absolute constant $C$ such that for every seed,
+\[
+ \cc(G_a)\le C\left(\frac{nk}{\log(k+1)}+n^2\sqrt k\right).
+\]
+Using only the elementary synthesis above, the first term can instead be
+taken to be $n^2k/\log(k+1)$.
+\end{lemma}
+\begin{proof}
+For the elementary version, expand $U_i,V_j$ in the polynomial basis
+$f_s$. The scalar in \eqref{eq:twist} is a bilinear form in $nu$ and $nv$
+binary coordinates with matrix entries
+$\lambda(a_{i+uj}f_sf_{s'})$. Apply the tabulation bound with $nu$ rows,
+then take the binary inner product. Since $uv\le k+u$ and
+$\max(1,\lfloor\log(nu)\rfloor)=\Omega(\log(k+1))$, this proves the
+elementary estimate.
+
+For the sharper bound the only non-elementary input is the uniform
+multiplication theorem of Ballet, Pieltant, Rambaud and Sijsling
+\cite[Theorem~1.7(i)]{rank}. With $q=4$, $p=2$, it bounds the symmetric
+rank of multiplication in $\F_{16^n}$ over $\F_{16}$ by
+$2(1+2/(1+4/5))n=(38/9)n$. Expanding each scalar product in a four-bit
+basis costs at most $16$ binary rank-one terms. Embed $\F_{2^n}$ into
+$\F_{2^{4n}}$ using $n\mid4n$. Extend a binary basis of the embedded field
+to one of the larger field, giving a linear retraction. Restrict the inputs
+and retract the outputs. Thus, with $D\le68n$ and binary linear forms
+$L_d,R_d$,
+\[
+     yz=\sum_{d=1}^D L_d(y)R_d(z)c_d,\qquad c_d\in F.
+\]
+Substituting this identity into \eqref{eq:twist} gives, over $\F_2$,
+\[
+ G_a(mx+t)=\sum_{d=1}^D (L_d(U_i))_{i<u}^{\mathsf T}
+       \underbrace{\big(\lambda(a_{i+uj}c_d)\big)_{i,j}}_{A_d}
+                                  (R_d(V_j))_{j<v}.
+\]
+All linear forms on all list entries cost $O(Dn(u+v))$ gates.
+Each fixed $u\times v$ map costs $O(k/\log(k+1)+\sqrt k)$ by tabulation.
+Inner products and final summation add $O(D(u+1))$. With $D\le68n$ this
+gives the desired bound. Rank counts only products of forms. The Boolean
+gate estimate also pays for computing the forms and all remaining additions.
+\end{proof}
+
+\section{Thresholds and the limit of bit independence}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+With $s$ gate slots, pad by unused gates. Each slot has a type and at most
+two pointers, and one additional pointer names the output. Even allowing
+all $n+s+2$ wire names at every slot gives
+\[
+ |Y_{n,s}|\le (3(n+s+2)^2)^s(n+s+2).
+\]
+Thus $\log|Y_{n,S}|=O(Sn)=o(N)$ for either stated threshold. In particular
+we may take $\eps=1/2$ in Corollary~\ref{cor:sparse}.
+
+Choose $m=2^{\lfloor\log n\rfloor}$ and $k=\lfloor\alpha S\rfloor$,
+where $0<\alpha<\min(1/4,\mu/(4C))$ with $C$ as in Lemma~\ref{lem:cost}.
+Eventually $1\le k\le B$ since $mS=o(N)$, and $\log(k+1)\ge\mu n/2$.
+Consequently the first term including $C$ costs at most $S/2$.
+The second costs $O(n^2\sqrt S)=o(S)$. All seeds therefore meet the literal
+threshold $S$ for sufficiently large $n$. For smaller lengths use the
+constant zero table. The distributions are independent of $M$ and $A$.
+Now $n/2<m\le n$ and $k=\Theta_\mu(S)$. Lemma~\ref{lem:projection} and
+Corollary~\ref{cor:sparse} give the claimed time and probability bounds.
+Taking, for example, $A=1$ yields existence of a hard YES input.
+\end{proof}
+
+\topic{Quantitative alternatives}
+Horner evaluation of $P_a$ with a final multiplication by $e_t$ costs
+$O(kn^2)$ gates including all additions. The elementary estimate of
+Lemma~\ref{lem:cost} allows $k=\lfloor\alpha S/n\rfloor$ by the same
+argument as above, using $\log(k+1)\ge\mu n/2$ eventually. Horner allows
+$k=\lfloor\alpha S/n^2\rfloor$. In each case $\alpha$ is a sufficiently
+small positive constant, fixed before taking $n$ large. The following
+bounds all hold in the high-probability sense of Theorem~\ref{thm:main}.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Fixed-seed construction & Order $k$ & $m=1$ & $m=2^{\lfloor\log n\rfloor}$\\
+\midrule
+Horner & $\Theta(S/n^2)$ & $\Omega(NS/n^3)$ & $\Omega(NS/n^2)$\\
+Single binary matrix & $\Theta_\mu(S/n)$ & $\Omega(NS/n^2)$ & $\Omega(NS/n)$\\
+Linear multiplication rank & $\Theta_\mu(S)$ & $\Omega(NS/n)$ & $\Omega(NS)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A polynomial example}
+For $S=n^7$, take $k=\lfloor\alpha n^6\log n\rfloor$ in the rank
+construction. Its two costs are $O(\alpha n^7)$ and
+$O(\sqrt{\alpha}\,n^5\sqrt{\log n})$. Choosing $\alpha$ sufficiently small
+gives the same probability conclusion with time
+$\Omega(Nn^6\log n)$ for blocks. This illustrates the effect of batching
+away from exponential thresholds.
+
+\begin{theorem}[Order of independence]\label{thm:order}
+For fixed $0<\mu<1$ and the thresholds in Theorem~\ref{thm:main}, the
+maximum order of exact unbiased bit independence on $Y_{n,S}$ is
+$\Theta_\mu(S)$. The maximum order of uniform block independence for
+$m=2^{\lfloor\log n\rfloor}$ has the same order.
+\end{theorem}
+\begin{proof}
+Any $k$ bit positions touch at most $k$ blocks, so the construction gives
+both lower bounds. For the bit upper bound consider any $b$-wise source,
+$0\le b\le N$, of support size $D$ and put $r=\lfloor b/2\rfloor$.
+The characters $(-1)^{\sum_{i\in I}x_i}$ for $|I|\le r$ are orthonormal
+in the space of real functions on the support with the given weights.
+Indeed two unequal sets have nonempty symmetric difference of size at
+most $b$, whose parity is balanced. This Rao-type argument
+\cite{rao,abi} gives
+\[
+ E:=\log |Y_{n,S}|\ \ge\ \log D\ \ge\
+ \log\sum_{j=0}^r\binom Nj .
+\]
+Also $b\le\log D$ by projection onto $b$ bits. Hence $r=O(nS)$.
+For $r\ge1$ the product formula gives $\binom Nr\ge(N/r)^r$ by comparing
+each factor with $N/r$. Thus
+$E\ge r((1-\mu)n-O(\log n))$, so $b=O_\mu(S)$, including $r=0$.
+For $k$ independent blocks, simply $mk\le E=O(nS)$.
+\end{proof}
+Theorem~\ref{thm:order} limits bit independence. It does not preclude the
+larger $mk$ budget for structured sets of coordinates. It also says
+nothing about optimality of the time bound among other methods.
+
+\section{Relation to earlier work and verification}
+Maass \cite[Lemmas 2.2, 2.3, 3.4 and 3.5]{maass} already uses tape
+geometry, crossing records with input positions and cut-and-paste
+arguments for deterministic and nondeterministic machines with a one-way
+input. Those proofs use separated regions and polydrome test sequences.
+Here the same strip can participate in many local epochs. Many donors
+can contribute to a single accepted word. The probability step bounds
+the loss through a global code on these records. Viola \cite{viola}
+decomposes computations for pseudorandomness, and Cheraghchi et al.\
+\cite{chmy} use local generators for one-tape lower bounds. Their
+Theorem~2 excludes two-sided randomized time $O(N^{1.99})$ for some large
+threshold parameter. The present statement concerns exact recognition
+for every fixed $\mu$, with an inverse-polynomial exceptional set on
+a specified YES distribution. A small acceptance density under uniform
+input does not suffice for our argument. We require exponentially small
+density. Thus this is not a general pseudorandom generator against
+two-sided error.
+
+The approach to magnification in \cite{mmw,chmy} motivates the small
+threshold regime. The public announcement \cite{quant} reports an
+$N^{1+\mu}$ nondeterministic time bound for a machine whose single tape
+initially holds the input. That model can be simulated here by copying
+the input and returning to the start in $O(N)$ time, using a product
+alphabet for markers. Thus the time conclusion here would also imply
+the corresponding loaded-input bound under those conventions. The
+reverse implication does not follow from copying. We have not
+independently validated the announced proof and make no priority claim.
+
+\topic{Provenance}
+The D2699--D2702 and D2762--D2764 project notes share the one-bit lower
+bound and fixed-seed packing. We treat them as stages of the same work.
+The block reader, address selector inside the second list, and single
+record code are developments in this reconstruction. Cheraghchi et al.\
+\cite[Section 4.1]{local} already construct independent symbols by
+polynomial evaluation, even with the seed supplied to the circuit. We fix
+the seed and exploit free wiring to synthesize the resulting family of
+binary matrices. This distinction matters when $k$ is exponential in $n$.
+No originality is claimed for interpolation, tabulation, multiplication
+rank, or the support bound in isolation.
+
+\topic{Verification boundary}
+The Lean companion proves the integer density implication, replay for
+linked plans, embedding local runs into single-cell execution, shift
+averaging, several accounting bounds, the field projection law,
+the selector identity given a decomposition, circuit counting and the
+weighted character bound given parity balance. The finite conclusion \texttt{MCSP.finite\_mcsp\_tail}
+takes a trace compiler, a separated code, a table packing, a circuit
+realization for each seed and numerical bounds as explicit inputs.
+Deriving the trace compiler, constructing the particular bit code, implementing
+the cache simulation, proving the full circuit synthesis and rank theorem,
+and taking asymptotic limits remain paper proofs. A successful build
+certifies only the stated Lean declarations. This is a working draft
+prepared with AI assistance in proof development, writing, formalization
+and testing. It has not undergone independent scientific review.
+
+\clearpage
+\begin{thebibliography}{10}\small
+\bibitem{abi} N. Alon, L. Babai and A. Itai.
+A fast and simple randomized parallel algorithm for the maximal independent
+set problem. \emph{Journal of Algorithms} 7, 567--583, 1986.
+\href{https://doi.org/10.1016/0196-6774(86)90019-2}{DOI}.
+\bibitem{rank} S. Ballet, J. Pieltant, M. Rambaud and J. Sijsling.
+On some bounds for symmetric tensor rank of multiplication in finite fields.
+\href{https://arxiv.org/abs/1601.00126v2}{arXiv:1601.00126v2}, 2017,
+Definition 1.1 and Theorem 1.7(i).
+\bibitem{chmy} M. Cheraghchi, S. Hirahara, D. Myrisiotis and Y. Yoshida.
+One-tape Turing machine and branching program lower bounds for MCSP.
+\emph{STACS} 2021, 23:1--23:19.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2021.23}{Conference paper}.
+\href{https://eccc.weizmann.ac.il/report/2020/103/}{ECCC TR20-103}.
+\bibitem{local} M. Cheraghchi, V. Kabanets, Z. Lu and D. Myrisiotis.
+\emph{Circuit lower bounds for MCSP from local
+pseudorandom generators}. \href{https://www.cs.sfu.ca/~kabanets/papers/MCSP_lower_bounds.pdf}{Author manuscript}, February 2020, Section 4.1, Lemma~18.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2019.39}{ICALP 2019 version}.
+\bibitem{lup} O. B. Lupanov. On rectifier and switching-and-rectifier schemes.
+\emph{Doklady Akademii Nauk SSSR} 111, 1171--1174, 1956. In Russian.
+\bibitem{maass} W. Maass. Combinatorial lower bound arguments for
+deterministic and nondeterministic Turing machines.
+\emph{Transactions of the AMS} 292, 675--693, 1985.
+\href{https://igi-web.tugraz.at/PDF/25.pdf}{Author copy}.
+\bibitem{mmw} D. M. McKay, C. M. Murray and R. R. Williams.
+Weak lower bounds on resource-bounded compression imply strong separations
+of complexity classes. \emph{STOC} 2019.
+\href{https://doi.org/10.1145/3313276.3316396}{DOI}.
+\bibitem{quant} Quantavane. \href{https://quantavane.com/results/new/one-tape-mcsp-lower-bound/}{A crossing-sequence lower bound for MCSP on one-tape machines}.
+Theorem A dated 21 November 2026, update 12 December 2026.
+Public announcement accessed 14 December 2026.
+\bibitem{rao} C. R. Rao. Factorial experiments derivable from combinatorial
+arrangements of arrays. \emph{Supplement to the Journal of the Royal
+Statistical Society} 9, 128--139, 1947.
+\bibitem{viola} E. Viola. Pseudorandom bits and lower bounds for randomized
+Turing machines. \emph{Theory of Computing} 18(10), 2022.
+\href{https://doi.org/10.4086/toc.2022.v018a010}{DOI}.
+\end{thebibliography}
+\end{document}

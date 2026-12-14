@@ -1,0 +1,42 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+✔ [1537/1549] Built MCSP.Density
+✔ [1538/1549] Built MCSP.Circuits
+✔ [1539/1549] Built MCSP.Rao
+✔ [1540/1549] Built MCSP.Geometry
+✔ [1541/1549] Built MCSP.Source
+✔ [1542/1549] Built MCSP.Code
+✔ [1543/1549] Built MCSP.Replay
+✔ [1544/1549] Built MCSP.Transfer
+✔ [1545/1549] Built MCSP.Machine
+✔ [1546/1549] Built MCSP.Selector
+✔ [1547/1549] Built MCSP.FiniteMCSP
+✔ [1548/1549] Built MCSP
+Build completed successfully.
+'MCSP.circuit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.xor_cost' does not depend on any axioms
+'MCSP.rao' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.rao_choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.block_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.block_fair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.twisted_tensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.good_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.epoch_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.budget_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.Machine.lift_path' depends on axioms: [propext, Quot.sound]
+'MCSP.Machine.accepts_of_executes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.replay_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.projection_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.good_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.block_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.selector_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.twisted_block_fair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.fixed_header' depends on axioms: [Quot.sound]
+'MCSP.padded_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MCSP.finite_mcsp_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 27 named declarations
