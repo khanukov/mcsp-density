@@ -39,11 +39,14 @@ theorem Ready.le (h : Ready n S d) : length n S d ≤ S := by
 theorem source (h : Ready n S d) :
     ∃ X : Seed n S d → Word (2^n),
       (∀ a, X a ∈ yes (binaryAddress n) S) ∧
-      Spread X (Few (2^n.log2) (length n S d)) (Fintype.card (Seed n S d)) := by
+      Spread X (Few (2^n.log2) (length n S d)) (Fintype.card (Seed n S d)) ∧
+      ∃ (B : Basis (Fin n) Bit (GaloisField 2 n)) (g : GaloisField 2 n),
+        (∀ i, B i = g^i.val) ∧
+        X = blockTable B (Nat.log2_self_le (h.positive.trans_le h.width).ne') := by
   have hn := h.positive.trans_le h.width
   obtain ⟨B,gen,hg⟩ := fieldBasis n hn
   have l := Nat.log2_self_le hn.ne'
-  exact ⟨blockTable B l,small hg h.positive h.width h.wide (Nat.mul_div_le _ _),independent B l _⟩
+  exact ⟨blockTable B l,small hg h.positive h.width h.wide (Nat.mul_div_le _ _),independent B l _,B,gen,hg,rfl⟩
 
 def samples (n S d : ℕ) : Seed n S d → Word (2^n) :=
   if h : Ready n S d then (source h).choose else fun _ _ => false
@@ -78,7 +81,7 @@ theorem finiteTail (h : Ready n S d) (rate : n ≤ w*d)
   have law : Spread (samples n S d) (Few (2^n.log2) (length n S d))
       (Fintype.card (Seed n S d)) := by
     rw [samples,dif_pos h]
-    exact (source h).choose_spec.2
+    exact (source h).choose_spec.2.1
   have tail := blockTail M _ hn q hg alpha many (Nat.mul_div_le _ _)
     ((Nat.div_le_self _ _).trans h.le) h.sparse sound law
   have cap : length n S d ≤ 128*g*r := by

@@ -1,14 +1,26 @@
 # Block independence and time lower bounds for small-threshold MCSP
 
-**Research draft 0.3.0 · 14 December 2026 · Lean 4.19.0**
+**Research draft 0.4.0 · 14 December 2026 · Lean 4.19.0**
 
 [Paper](paper/mcsp-density.pdf) · [LaTeX](paper/mcsp-density.tex) · [Proof map](docs/VERIFICATION.md) · [Prior work](docs/RELATED_WORK.md) · [Archiving](docs/ARCHIVING.md) · [CI](https://github.com/khanukov/mcsp-density/actions)
 
-**The full $\Omega(NS)$ lower bound and the exceptional probability estimate are verified in Lean 4.** The proof in §6 uses a Frobenius construction. Its import graph excludes the multiplication-rank modules.
+**Both time lower bounds are proved in Lean 4.** The source-specific upper bound has a mathematical proof in §9 and partial Lean coverage. The full proof of the fixed-machine upper bound is still open in this repository.
 
-Let $N=2^n$ and fix $0<\mu<1$. Take either $S=2^{\lfloor\mu n\rfloor}$ or $S=\lfloor 2^{\mu n}\rfloor$. Input is a one-way read-only stream of truth-table bits in binary address order. A nondeterministic machine has one initially blank work tape with a single head and a fixed finite alphabet. MCSP accepts the truth tables of AND, OR and NOT circuits with at most $S$ gates. Time on a YES word is the length of the shortest accepting branch.
+Let $N=2^n$, fix $0<\mu<1$ and take either $S=2^{\lfloor\mu n\rfloor}$ or $S=\lfloor 2^{\mu n}\rfloor$. YES inputs are truth tables, in binary address order, of AND, OR and NOT circuits with at most $S$ gates. Time is the length of the shortest accepting branch, with infinity for rejection. All machines have fixed finite control and one work head.
 
-## Main result
+| Where the input is | Lower bound on the polynomial source | Exceptional probability | Upper bound on that source for rational $\mu$ |
+|---|---|---|---|
+| Separate one-way stream, work tape initially blank | $\Omega(NS)$ | $N^{-A}$ for arbitrary fixed $A>0$ | $O(NS\log N)$ |
+| Initially on the sole writable tape | $\Omega(NS\log N)$ | $2^{-\Omega(nS)}$ | $O(NS\log N)$ |
+
+The lower bounds apply to every fixed sound nondeterministic machine, with constants depending on the machine. An exact recognizer therefore has a hard YES instance for all large lengths. The upper bounds concern one exact recognizer per convention on the explicit polynomial family only. No upper bound on the hardest YES instance follows.
+
+## New in 0.4.0
+
+- [Theorem 10, §8](paper/mcsp-density.pdf#page=12) records crossing lists at many cuts. The [splice](MCSP/Direct/Loaded.lean) preserves the lists needed for the next cut. [Loaded.mcsp and Loaded.roundedMCSP](MCSP/Direct/LoadedFull.lean) and [Loaded.probability](MCSP/Direct/Comparison.lean) give the two roundings and the real exponential tail. No multiplication-rank hypothesis enters either lower bound.
+- [Theorem 11, §9](paper/mcsp-density.pdf#page=12) gives a matching upper bound for the loaded **source distribution**. [Checker.sound and Checker.complete](MCSP/Direct/Feedback.lean) allow every binary feedback vector, including reducible moduli, and recover the chosen field sampler. [Checker.both](MCSP/Direct/Verifier.lean) bounds the block scans and [Checker.exactCertificates](MCSP/Direct/Rational.lean) identifies the accepted certificate language. [Checker.roundTrip](MCSP/Direct/ScanMachine.lean) compiles a single delimited scan to actual transitions. The uniform controller, initialization, full I/O and circuit fallback have yet to be assembled into one machine in Lean. See [the exact verification boundary](docs/VERIFICATION.md#source-specific-upper-bound).
+
+## Separate input stream
 
 There is a distribution $X_n$ on YES words for which every fixed sound machine $M$ and every real $A>0$ admit a constant $C>0$ such that, for all sufficiently large $n$,
 
@@ -45,8 +57,8 @@ bash scripts/audit.sh
 bash scripts/test.sh
 ```
 
-The Lean audit builds all modules, checks 76 named declarations for unexpected axioms and prints the main theorem types. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
+The Lean audit builds all modules, checks 130 named declarations for unexpected axioms and prints the main theorem types. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
 
 ## Provenance
 
-The project was initiated by Dmitry Khanukov. Version 0.3.0 develops the D2699–D2702 and D2762–D2764 notes and adapts [earlier Lean code](https://github.com/khanukov/mcsp-adaptive-splicing/tree/201acedf3e08d93886e1c2b9c8bdd6131a213bef) from this research project. [The proof map](docs/VERIFICATION.md) distinguishes the two implementations and the hypotheses of each route. AI assistance was used in proof development, formalization, testing and writing. The manuscript has not undergone independent peer review.
+The project was initiated by Dmitry Khanukov. The development builds on the D2699–D2702 and D2762–D2764 notes and adapts [earlier Lean code](https://github.com/khanukov/mcsp-adaptive-splicing/tree/201acedf3e08d93886e1c2b9c8bdd6131a213bef) from this research project. [The proof map](docs/VERIFICATION.md) distinguishes the two implementations and the hypotheses of each route. AI assistance was used in proof development, formalization, testing and writing. The manuscript has not undergone independent peer review.

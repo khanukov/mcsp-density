@@ -8,7 +8,7 @@ open Finset
 open scoped Classical
 noncomputable section
 
-variable {N n d v : ℕ} {F : Type} [Field F] [Algebra Bit F]
+variable {N n d v : ℕ} {F : Type} [CommRing F] [Algebra Bit F]
     {B : Basis (Fin n) Bit F} {s : Store N} {x : Fin N → F}
 
 def inputs (d : ℕ) (z : F) (i : Fin (cols d)) := z ^ base d i

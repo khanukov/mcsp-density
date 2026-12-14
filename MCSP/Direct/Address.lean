@@ -4,7 +4,9 @@ namespace Direct
 open Finset Polynomial
 open scoped Classical
 noncomputable section
-variable {n l k : ℕ} {F : Type} [Field F] [Algebra Bit F]
+variable {n l k : ℕ}
+section
+variable {F : Type} [CommRing F] [Algebra Bit F]
 
 def bits (n x : ℕ) : Fin n → Bit := fun j => bit (x.testBit j.val)
 
@@ -49,6 +51,9 @@ theorem hasNodes (B : Basis (Fin n) Bit F) (l : ℕ) :
 
 def blockTable (B : Basis (Fin n) Bit F) (h : 2^l ≤ n) (a : Fin k → F) : Word (2^n) :=
   fun i => readBit (B.coord (slot h i) (evaluate a (nodes B l) i))
+
+end
+variable {F : Type} [Field F] [Algebra Bit F]
 
 theorem interpolate (B : Basis (Fin n) Bit F) (h : 2^l ≤ n)
     {J : Finset (Fin (2^n))} (hj : Few (2^l) k J) (vals : ↥J → Bit) :

@@ -25,7 +25,7 @@
 \newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
 \begin{document}
 \thispagestyle{plain}
-\noindent{\sffamily\small\bfseries\color{sea}COMPUTATIONAL COMPLEXITY\quad / \quad WORKING PAPER \quad 0.3.0}
+\noindent{\sffamily\small\bfseries\color{sea}COMPUTATIONAL COMPLEXITY\quad / \quad WORKING PAPER \quad 0.4.0}
 \par\vspace{9pt}
 {\noindent\LARGE\bfseries\color{ink}Block independence and time lower bounds\\[3pt]
 for small-threshold MCSP\par}
@@ -45,8 +45,11 @@ We cover the consecutive exponents by short Frobenius orbits and
 translates, then tabulate a single binary matrix to compute the entire
 field output within the fixed-seed gate budget. Lean 4 verifies the
 result for both standard roundings of the threshold, from individual
-machine transitions through the exceptional probability bound. This
-proof needs no estimate on the bilinear rank of field multiplication.
+machine transitions through the exceptional probability bound.
+When the input is initially on the single tape, we also verify an
+$\Omega(NS\log N)$ bound with exceptional probability $2^{-\Omega(nS)}$.
+For rational $\mu$ we give a matching upper bound on this particular
+source in the latter model. The upper bound is partially formalized.
 \end{abstract}
 
 \section{The result and the model}
@@ -57,7 +60,7 @@ with fan-in two, two and one respectively. Wires, fan-out, input variables
 and constants are free. A threshold is fixed for each length. No threshold
 tape or external witness tape is available.
 
-The machine has fixed finite control and one blank, semi-infinite work
+Except in Sections~\ref{sec:loaded} and~\ref{sec:short}, the machine has fixed finite control and one blank, semi-infinite work
 tape with a head initially at zero. A step reads and writes only the current
 work cell and moves by at most one, with reflection by staying at zero.
 There is a separate one-way, read-only input head, which may stay put.
@@ -737,6 +740,193 @@ transfer with $r=p\lfloor(vnd)/(64g)\rfloor$, which obeys $64gr\le k$
 and has order $k$ for fixed $g$. The same time calculation now includes
 the factor $f(n)$ because $S=O_\mu(k f(n))$.
 
+\section{A tape initially holding the input}\label{sec:loaded}
+
+Change the initial configuration. Now the $N$ truth-table bits occupy cells
+$0,\ldots,N-1$ of the only tape, the remaining cells are blank, and the
+single head starts at zero. There is no input cursor. The machine may
+overwrite the bits. The lower bound permits any fixed map from the two
+bits and blank to tape symbols. The algorithm in Section~\ref{sec:short}
+uses three distinct symbols.
+
+Return to the parameters of Section~\ref{sec:lean}. Put
+$m=2^{\lfloor\log n\rfloor}$, $k=vd^3$, $L=mk$ and
+$B=2\cdot8192(2c)^3$. Then $nS\le BL$ and $L\le nS$ eventually.
+The sampler uses the coordinate vector of the block number as its
+evaluation point and returns the first $m$ coordinates of the value.
+We fix a power basis at each eligible length. This will matter for the
+upper bound.
+
+\begin{theorem}[Loaded input]\label{thm:loaded}
+Fix $0<\mu<1$ and an integer $c>2/\mu$. For either threshold, each
+fixed sound nondeterministic machine in this model admits $C>0$ such
+that for all sufficiently large $n$,
+\[
+ \Pr[T_M^+(X_n)\le NnS/C]\ \le\ 2^{-\lceil L/2\rceil}
+ \ \le\ 2^{-nS/(2B)} .
+\]
+For exact recognition, some YES word has every accepting branch
+longer than $NnS/C$.
+\end{theorem}
+
+\begin{proof}
+Let $b=96B$, choose a positive integer $g$ with
+$\#Q+1\le2^g$ for the state set $Q$, and put
+\[
+ D=m\left\lfloor\frac{N}{4bm}\right\rfloor,\qquad
+ H=\left\lfloor\frac{L}{16bg}\right\rfloor,\qquad R=\lfloor L/8\rfloor .
+\]
+Eventually $4bL\le N$ and $16bgn\le L$, so $D\ge L$, $H\ge n$,
+$N\le 8bD$ and $L\le32bgH$. The relevant time horizon
+$\lfloor NL/(256b^2g)\rfloor$ is at most $DH$.
+The description bound gives $\log|Y_{n,S}|\le 6nS\le bR$.
+
+\topic{Choosing cuts}
+For $0\le j<b$ take a core of $L$ consecutive bits starting at $4jD$.
+It consists of $k$ aligned blocks. An edge with index $i$ separates
+cells $i-1$ and $i$. Among the $D$ edges with indices in
+$[4jD+D,4jD+2D)$ choose one crossed at most $H$ times on the fast
+accepting run. Such an edge exists because each transition crosses
+at most one edge. Keep the position and the sequence of states
+immediately after the crossings, padded to length $H$ with a fresh
+symbol. The number of records is at most
+\[
+  (N(\#Q+1)^H)^b\le 2^{b(n+gH)}\le 2^R.
+\]
+The final cut after the last core simplifies the bookkeeping.
+
+\topic{Combining computations}
+At one common cut take the left history of one donor and the right
+history of another with the same crossing list. The initial head is
+on the left. The departing transition writes only on its own side.
+Crossing directions alternate, so the list determines the arriving
+cell and state. The next visit on the new side sees exactly the tape
+left by its previous visit. The side of the final visit is determined
+by parity, including an empty list. The hybrid accepts. Its lists at
+the other edges inside each retained side agree with that side's donor.
+Repeating this operation allows one independent choice of donor per
+core. The resulting branch need not respect the horizon.
+
+\topic{Counting}
+A record class of probability $p$ has at least $p2^L$ projections on
+each core, since every individual core is uniform. Hence splicing
+gives at least $(p2^L)^b$ distinct accepted words. Soundness implies
+$p\le 2^{R-L}$. Summing over the records bounds the fast mass by
+$2^{2R-L}\le 2^{-\lceil L/2\rceil}$. This argument permits overlapping
+record classes and uses no joint independence across cores. Take
+$C=B\cdot256b^2g$. Exactness supplies an accepting branch on a seed
+outside the fast set.
+\end{proof}
+
+With a separate stream, two identical crossing lists can occur at
+different input cursor positions. The preceding splice would then
+supply the wrong symbols to subsequent visits. The extra factor $n$
+in Theorem~\ref{thm:loaded} is specific to the loaded model.
+
+\section{A short accepting branch on the polynomial source}\label{sec:short}
+
+\begin{theorem}[Source-specific upper bound, mathematical proof]\label{thm:upper}
+For rational $0<\mu<1$, any integer $c>2/\mu$, either rounding and
+either tape convention, there is a fixed exact nondeterministic
+recognizer for which $T_M^+(y)=O_{\mu,c}(NSn)$ on every word of the
+polynomial source at all sufficiently large lengths.
+\end{theorem}
+\begin{proof}
+Use a nondeterministic choice between a general circuit branch and
+a restricted branch. The general branch stores the input, checks the
+length, guesses a list of at most $S$ legal gates and an output wire,
+and compares the circuit on every address. This finite search procedure
+ensures completeness. Its time is unrestricted.
+
+\topic{Integer parameters}
+On the restricted branch guess $n$ in unary and require exactly $2^n$
+bits before acceptance. For $\mu=p/q$, $p,q$ fixed positive integers,
+use $S=2^{\lfloor pn/q\rfloor}$ or the unique integer with
+$S^q\le 2^{pn}<(S+1)^q$. Guess the latter using at most $n+1$ bits.
+Compute $m,d,v,k$ and require $1\le d\le n$, $v\ge M_0 4^d+3$
+and $64nS\le 2^n$, with $M_0$ as in Section~\ref{sec:orbit}.
+All integers have $O_{\mu,c}(n)$ bits. Repeated doubling, binary
+arithmetic and long division on a constant number of tracks take
+polynomial time in $n$.
+
+\topic{Arbitrary feedback}
+Guess $r\in\F_2^n$ and $k$ coefficient vectors. Work in the algebra
+\[
+  \mathcal A_r=\F_2[Z]\big/\left(Z^n-\sum_{i<n}r_iZ^i\right).
+\]
+The modulus is monic, hence the first $n$ powers of $Z$ form a basis.
+In particular, multiplication by $Z$ shifts a vector up one position
+and adds $r$ times the discarded high bit. Every guess is safe.
+Indeed, the circuit of Section~\ref{sec:lean} uses the exponent cover,
+linearity of iterated squaring in characteristic two, and multiplication
+in a power basis. All hold in this commutative algebra, even with zero
+divisors. Thus every matching table has a circuit of at most $S$ gates.
+For a source basis $1,g,\ldots,g^{n-1}$ choose $r$ to be the coordinates
+of $g^n$. The shift is then multiplication by $g$ in that basis, so
+every source seed has a matching certificate. No irreducibility test
+is needed. Independence still uses the field-valued subfamily.
+
+\topic{One head}
+Use adjacent slots of $n$ cells with a fixed number of tracks and end
+flags. A spare slot holds the block counter. Store coefficients with
+the constant term nearest the input boundary in the loaded case.
+During initialization use a moving slot counter. Copy each counter
+and the feedback to the next slot by $n$ unit translations, reserving
+one auxiliary track for each moving value. This costs $O(kn^2)$ in all.
+One unit translation carries one symbol through a scan of two adjacent
+slots. End flags and a countdown track initialized with one mark per
+cell allow all loops to be implemented with fixed control.
+
+For each block copy its binary index from the counter, set the
+accumulator to zero and visit the coefficients in descending order.
+For one Horner update translate the moving registers by one slot.
+To multiply the preceding accumulator $y$ by $x$, begin with $z=0$.
+For the bits $b$ of $y$ from high to low, replace $z$ by
+$b x+Zz$ in $\mathcal A_r$. Eject the next bit by a shift with blank
+injection, save the high bit of $z$ on a shift of the product track,
+and combine the tracks pointwise. Then add the coefficient.
+This uses $O(n)$ scans per slot, each of length $O(n)$.
+The block counter stays on its own track. Increment or decrement it
+once per block and use overflow or a zero test to terminate.
+
+For the stream, compare the low $m$ coordinates in order, holding
+the input still during work steps. Check EOF after the last block.
+For loaded input, mark the origin, scan to the right end, and set up
+the array immediately beyond the input. Visit blocks in descending
+order. The output slot is adjacent to the remaining input.
+Comparing the block takes $O(mn)$ local steps. Then translate the
+array left by $m$ cells, one scan and return per unit shift, using
+only the consumed block. Keep the origin mark on a separate track.
+Reject an early or late arrival there. The final block is checked
+against that mark before any further translation. A wrong guess
+of the length therefore cannot accept.
+The total for either layout is
+\[
+ O\bigl(\operatorname{poly}(n)+N+kn^2+(N/m)(kn^2+mkn)\bigr)
+     =O(NSn),
+\]
+since $n/2<m\le n$, $k\le S$ and $S$ grows exponentially.
+\end{proof}
+
+\topic{Consequences and verification status}
+The loaded bound is tight on this source in shortest-accepting time,
+up to constants, for rational $\mu$. In the stream model a factor
+$n$ remains. Neither conclusion bounds the worst YES word outside
+this source. In particular no lower bound of order $NS^{1+\delta}$
+for fixed $\delta>0$ can hold with positive probability on this source
+against every exact nondeterministic recognizer.
+
+Lean checks Theorem~\ref{thm:loaded} from individual transitions.
+For Theorem~\ref{thm:upper} it checks the integer tests, the two
+certificate formats, algebraic soundness, coverage of the chosen
+sampler and a scan budget of $80NSn$ for the block program. It also
+implements an individual delimited scan and return in $2w+2$ physical
+steps on width $w$, including both delimiter steps. The scan budget
+charges $2w$ per round trip. It is a separate cost semantics.
+The proof that one fixed controller prepares all tracks, runs
+the complete program and implements both branches within the stated
+source bound remains outside the formalization.
+
 \section{Relation to earlier work and verification}
 Maass \cite[Lemmas 2.2, 2.3, 3.4 and 3.5]{maass} already uses tape
 geometry, crossing records with input positions and cut-and-paste
@@ -760,10 +950,17 @@ threshold regime. The public announcement \cite{quant} reports an
 $N^{1+\mu}$ nondeterministic time bound for a machine whose single tape
 initially holds the input. That model can be simulated here by copying
 the input and returning to the start in $O(N)$ time, using a product
-alphabet for markers. Thus the time conclusion here would also imply
-the corresponding loaded-input bound under those conventions. The
-reverse implication does not follow from copying. We have not
-independently validated the announced proof and make no priority claim.
+alphabet for markers. Our separate loaded-input argument adds a logarithmic factor
+to that displayed rate. Copying does not transfer the improvement
+back to a stream. We have not independently validated the announced
+proof and make no priority claim.
+
+For comparison, \href{https://eccc.weizmann.ac.il/report/2020/103/revision/1/download/}{Theorem 15 of ECCC TR20-103, revision 1}
+gives a randomized two-sided error result for $1/2<\mu<1$ and
+$1/2<\mu'<\mu$ with exponent $2(\mu'-o(1))$.
+The exponents satisfy $2\mu'<1+\mu$, and the acceptance criteria
+differ. A bound $NS\log N$ has exponent $1+\mu+o(1)$ and yields
+no fixed exponent gap uniform as $\mu$ decreases to zero.
 
 \topic{Provenance}
 The D2699--D2702 and D2762--D2764 project notes share the one-bit lower
@@ -796,7 +993,12 @@ Claim & Lean declaration\\
 Independent blocks and support & \texttt{fullSource}\\
 Counts for $2^{\lfloor\mu n\rfloor}$ and $\lfloor2^{\mu n}\rfloor$ & \texttt{fullTail}, \texttt{fullRoundedTail}\\
 Normalized real-exponent tail & \texttt{FullTail.probability}\\
-Worst-case accepting time & \texttt{fullMCSP}, \texttt{fullRoundedMCSP}\\
+Stream worst case & \texttt{fullMCSP}, \texttt{fullRoundedMCSP}\\
+Loaded worst case & \texttt{Loaded.mcsp}, \texttt{Loaded.roundedMCSP}\\
+Loaded exponential tail & \texttt{Loaded.probability}\\
+Certificate language & \texttt{Checker.exactCertificates}\\
+Block scans on source words & \texttt{Checker.both}\\
+One physical scan & \texttt{Checker.roundTrip}\\
 \bottomrule
 \end{tabular}
 \end{center}

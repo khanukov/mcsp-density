@@ -5,7 +5,7 @@ namespace Direct
 open Finset
 open scoped Classical
 noncomputable section
-variable {n l u v d : ℕ} {F : Type} [Field F] [Algebra Bit F]
+variable {n l u v d : ℕ} {F : Type} [CommRing F] [Algebra Bit F]
     {B : Basis (Fin n) Bit F} {gen : F} {s : Store (2^n)}
 
 def check (n j : ℕ) (I : Finset (Fin l)) : Wire (2^n) :=

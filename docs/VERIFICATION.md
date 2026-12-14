@@ -1,8 +1,39 @@
-# Verification scope for version 0.3.0
+# Verification scope for version 0.4.0
 
 Lean 4.19.0 and Mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b` are pinned. The default target imports all project modules. [Audit.lean](../Audit.lean) prints dependency reports and the main theorem types. The [saved transcript](lean-audit.txt) is from a clean build of the project using a shared dependency cache.
 
-## End-to-end route
+## Loaded input lower bound
+
+Theorem 10 in §8 has a complete Lean proof. The objects below are in the namespace `Direct.Loaded`. The two machine definitions have different initial configurations and different transition types.
+
+| File | What to inspect |
+|---|---|
+| [Loaded.lean](../MCSP/Direct/Loaded.lean) | `TM` has no input head. Its initial symbol map covers both bits and blank. Each `Exec.next` writes one symbol and moves by at most one cell. `charge`, `weave` and `paste` use actual paths of potentially unequal lengths. |
+| [LoadedCount.lean](../MCSP/Direct/LoadedCount.lean) | `pick` selects cheap cuts. `assemble` preserves the crossing lists for later splices. `count` uses marginal projections, with multiplicities of the seeds. Record classes may overlap. |
+| [LoadedRate.lean](../MCSP/Direct/LoadedRate.lean) | `loadedTail` applies to any finite seed type satisfying the marginal spread bound. It uses one cut after each of b cores, with padding and a per-cut cap H. |
+| [LoadedFull.lean](../MCSP/Direct/LoadedFull.lean) | `coreScale` bounds the core size L between nS/B and nS. `tail` and `roundedTail` give fast mass at most 2 to the power −⌈L/2⌉. `mcsp` and `roundedMCSP` use completeness to obtain an accepted YES word. |
+| [Comparison.lean](../MCSP/Direct/Comparison.lean) | `probability` gives the normalized bound with real exponent −nS/(2B) for either rounding via `bracket` or `roundedBracket`. |
+
+The only finiteness needed for this count is that of the control. The theorem even permits an infinite work alphabet because a crossing exposes only the new state. The paper uses a fixed finite alphabet. An independent input cursor would also expose a position and invalidate this particular splice.
+
+## Source-specific upper bound
+
+**Theorem 11 is partially formalized.** The following proofs have no unproved mathematical premises beyond their stated domains. The distinction between the block-scan cost and the time of a fixed recognizer matters.
+
+| File | Checked result |
+|---|---|
+| [OrbitRate.lean](../MCSP/Direct/OrbitRate.lean) | The chosen sampler now comes with an actual power basis and equality to `blockTable`. Merely knowing support and independence would not justify the coverage claim. |
+| [Feedback.lean](../MCSP/Direct/Feedback.lean) | `quotient` constructs the algebra for arbitrary feedback. `sound` applies the generalized commutative-ring circuit bound. `complete` gives a single feedback vector and coefficient encoding at each ready length for every seed. |
+| [Sweeps.lean](../MCSP/Direct/Sweeps.lean) | `scan` is a cell transducer. `translate`, `sweepMultiply`, `eval` and the two uniqueness lemmas check shifts, multiplication and Horner evaluation. Lists represent parallel tracks and slots. The semantics charges 2w for a width-w scan and return. |
+| [Verifier.lean](../MCSP/Direct/Verifier.lean) | `characterization` identifies the block checks with polynomial output. `verified` gives soundness, coverage and a scan budget of 80NSn. `both` covers both roundings and both layout charges eventually for every integer c > 2/μ. The output comparisons are pointwise and the additional charges are specified in `budget`. |
+| [Rational.lean](../MCSP/Direct/Rational.lean) | `guard_iff` verifies the integer power tests. `exactCertificates` proves the union of gate and polynomial certificates is exactly MCSP. `family_size` gives the cap 2^(n+nk) for the polynomial branch. |
+| [ScanMachine.lean](../MCSP/Direct/ScanMachine.lean) | `roundTrip` executes a delimited transducer by 2w+2 actual transitions, including the two delimiters. `forced` rules out another accepting time from the same starting configuration. `Segment.stream` produces a stationary-input path fragment. `moveTrack` implements one physical unit shift. These fragments start on a prepared tape. |
+
+### Remaining machine theorem
+
+For each rational μ in (0,1), c > 2/μ, rounding and tape convention, the remaining goal quantifies **one finite machine before the input length**. It must recognize the exact language at every length and eventually have a branch of at most C·NSn steps for each `Orbit.samples` word. An implementation must handle initialization from each actual initial configuration, binary parameter calculations, slot delimiters, the successive transducers, counter updates, comparison and end checks, and the general circuit branch. It must prove that every accepting run is sound and count the complete fast run. The integer guard and the certificate disjunction alone do not supply the machine. No assertion of this endpoint is included in the Lean audit.
+
+## End-to-end stream lower bound
 
 The [Direct](../MCSP/Direct/) namespace contains an independent derivation of the time conclusions. It bypasses the certificate assumptions in the earlier finite theorem. The checks refer to the stated model and the quantifiers below.
 
@@ -91,3 +122,5 @@ In addition to finite parameters and field data, the theorem requires the follow
 [interpolation.py](../tests/interpolation.py) exhausts 70,992 pairs over six small binary fields. It evaluates chunk products, recovers their coefficients and compares both the unreduced binary polynomial and the reduced outer-field product with direct arithmetic. See [tests.txt](tests.txt).
 
 [orbit.py](../tests/orbit.py) checks 1,474,560 integer exponent identities. It exhausts widths 1 through 4 at the minimum row count and samples larger widths through 64. It also builds three circuits from binary matrices and field operations, then checks every output coordinate for all 304 field arguments across the three cases against scalar Horner evaluation. These small examples exercise the algebra independently of the asymptotic window. The Lean proof covers the parameter window and gate budget for every seed.
+
+[verifier.py](../tests/verifier.py) tests shifts, one-head arithmetic, input order and relocation against independent polynomial long division. It exercises all feedback vectors through width four and samples through width seven. Each bit flip is tested against the same certificate. Python supplies loop indices and dimensions. This check covers neither the existence of a uniform finite controller nor the large-parameter window.

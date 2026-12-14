@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this research artifact by version and describe its verification scope."
 title: "Block independence and time lower bounds for small-threshold MCSP"
 type: software
-version: "0.3.0"
+version: "0.4.0"
 authors:
   - family-names: Khanukov
     given-names: Dmitry
@@ -12,6 +12,9 @@ abstract: >-
   Lean 4 verifies the full Omega(N S) time lower bound and the inverse-polynomial
   exception probability for both threshold roundings. A Frobenius exponent
   cover and binary matrix synthesis avoid any multiplication-rank hypothesis.
+  For input initially on the only tape Lean proves Omega(N S log N) with
+  exponentially small exceptional probability. The matching source-specific
+  upper bound in this model for rational exponents is partially formalized.
 keywords:
   - circuit complexity
   - minimum circuit size problem

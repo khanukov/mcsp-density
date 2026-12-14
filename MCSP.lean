@@ -5,3 +5,4 @@ import MCSP.Direct.Recursion
 import MCSP.Direct.Checks
 import MCSP.Direct.Full
 import MCSP.Direct.Probability
+import MCSP.Direct.Comparison

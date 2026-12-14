@@ -4,7 +4,7 @@ namespace Direct
 open Finset
 open scoped Classical
 noncomputable section
-variable {N n k : ℕ} {s : Store N} {F : Type} [Field F] [Algebra Bit F]
+variable {N n k : ℕ} {s : Store N} {F : Type} [CommRing F] [Algebra Bit F]
 
 def coordWire (B : Basis (Fin n) Bit F) (x : Fin N → F) (j : Fin n) : Wire N :=
   fun i => B.coord j (x i)

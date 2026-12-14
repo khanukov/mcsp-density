@@ -97,3 +97,73 @@ import MCSP
 #print axioms Direct.FullTail.probability
 #check Direct.fullSource
 #check Direct.FullTail.probability
+
+#print axioms Direct.Orbit.growthAt
+#print axioms Direct.Loaded.charge
+#print axioms Direct.Loaded.weave
+#print axioms Direct.Loaded.paste
+#print axioms Direct.Loaded.pick
+#print axioms Direct.Loaded.assemble
+#print axioms Direct.Loaded.projection
+#print axioms Direct.Loaded.smallClass
+#print axioms Direct.Loaded.count
+#print axioms Direct.Loaded.layout
+#print axioms Direct.Loaded.loadedTail
+#print axioms Direct.Loaded.coreScale
+#print axioms Direct.Loaded.finite
+#print axioms Direct.Loaded.fromGrowth
+#print axioms Direct.Loaded.tail
+#print axioms Direct.Loaded.roundedTail
+#print axioms Direct.Loaded.probability
+#print axioms Direct.Loaded.hard
+#print axioms Direct.Loaded.mcsp
+#print axioms Direct.Loaded.roundedMCSP
+#print axioms Direct.Checker.feedback
+#print axioms Direct.Checker.maddValue
+#print axioms Direct.Checker.value
+#print axioms Direct.Checker.block
+#print axioms Direct.Checker.quotient
+#print axioms Direct.Checker.sound
+#print axioms Direct.Checker.complete
+#print axioms Direct.Checker.carry
+#print axioms Direct.Checker.translate
+#print axioms Direct.Checker.parallel
+#print axioms Direct.Checker.roll_spec
+#print axioms Direct.Checker.reduce
+#print axioms Direct.Checker.update_spec
+#print axioms Direct.Checker.sweepMultiply
+#print axioms Direct.Checker.Multiply.unique
+#print axioms Direct.Checker.eval
+#print axioms Direct.Checker.Eval.unique
+#print axioms Direct.Checker.cover
+#print axioms Direct.Checker.relocate
+#print axioms Direct.Checker.untouched
+#print axioms Direct.Checker.characterization
+#print axioms Direct.Checker.charge_le
+#print axioms Direct.Checker.verified
+#print axioms Direct.Checker.both
+#print axioms Direct.Checker.guard_iff
+#print axioms Direct.Checker.exactCertificates
+#print axioms Direct.Checker.family_size
+#print axioms Direct.Checker.family_iff
+#print axioms Direct.Checker.Segment.exec
+#print axioms Direct.Checker.implement
+#print axioms Direct.Checker.roundTrip
+#print axioms Direct.Checker.forced
+#print axioms Direct.Checker.Segment.stream
+#print axioms Direct.Checker.moveTrack
+#print Direct.Loaded.TM
+#print Direct.Loaded.Exec
+#print Direct.Loaded.Tail
+#print Direct.Loaded.Hard
+#check Direct.Loaded.loadedTail
+#check Direct.Loaded.probability
+#check Direct.Loaded.mcsp
+#check Direct.Loaded.roundedMCSP
+#print Direct.Checker.Checks
+#print Direct.Checker.VerifiedAt
+#check Direct.Checker.both
+#check Direct.Checker.exactCertificates
+#check Direct.Checker.roundTrip
+#check Direct.Checker.Segment.stream
+#check Direct.Checker.moveTrack

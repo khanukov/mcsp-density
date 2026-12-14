@@ -6,7 +6,7 @@ namespace Direct
 open Finset
 open scoped Classical
 noncomputable section
-variable {N n d u v : ℕ} {s : Store N} {F : Type} [Field F] [Algebra Bit F]
+variable {N n d u v : ℕ} {s : Store N} {F : Type} [CommRing F] [Algebra Bit F]
     {B : Basis (Fin n) Bit F} {gen : F} {x : Fin N → F}
 
 def lin {I : Type} [Fintype I] (X : I → Wire N) (c : I → Bit) : Wire N :=

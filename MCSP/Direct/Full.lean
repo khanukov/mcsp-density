@@ -7,11 +7,11 @@ open Filter Finset
 open scoped Classical
 noncomputable section
 
-theorem Orbit.growth {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) {S : ℕ → ℕ}
-    (bounds : ∀ n : ℕ, ((2 : ℝ)^μ)^n ≤ 2 * (S n : ℝ) ∧ (S n : ℝ) ≤ ((2 : ℝ)^μ)^n) :
-    ∃ c : ℕ, 0 < c ∧ ∀ᶠ n in atTop, Ready n (S n) (n/c) ∧ n ≤ (2*c)*(n/c) := by
+theorem Orbit.growthAt {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) {S : ℕ → ℕ}
+    (bounds : ∀ n : ℕ, ((2 : ℝ)^μ)^n ≤ 2 * (S n : ℝ) ∧ (S n : ℝ) ≤ ((2 : ℝ)^μ)^n)
+    {c : ℕ} (hc : 2/μ < (c : ℝ)) :
+    ∀ᶠ n in atTop, Ready n (S n) (n/c) ∧ n ≤ (2*c)*(n/c) := by
   obtain ⟨_,_,sparse⟩ := grow hp hu bounds
-  obtain ⟨c,hc⟩ := exists_nat_gt (2/μ)
   have pc : (0 : ℝ) < c := lt_trans (by positivity) hc
   have cp : 0 < c := by exact_mod_cast pc
   have cμ : (2:ℝ)/c < μ := (div_lt_iff₀ pc).mpr (by
@@ -20,7 +20,6 @@ theorem Orbit.growth {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) {S : ℕ → ℕ}
   have b : 1 < (2:ℝ)^μ/(2:ℝ)^((2:ℝ)/c) := by
     rw [one_lt_div (by positivity)]
     exact Real.rpow_lt_rpow_of_exponent_lt (by norm_num) cμ
-  refine ⟨c,cp,?_⟩
   filter_upwards [eventually_ge_atTop c,dominates 49152 6 b,sparse] with n hn mid sp
   let d := n/c
   have dp : 0 < d := (Nat.le_div_iff_mul_le cp).mpr (by simpa)
@@ -48,6 +47,13 @@ theorem Orbit.growth {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) {S : ℕ → ℕ}
     linarith only [Nat.mul_le_mul_right (4^d*n^3) st,Nat.mul_le_mul_right (n^3) many]
   · change 0 < n/c at dp
     linarith only [Nat.lt_div_mul_add (a := n) cp,Nat.le_mul_of_pos_left c dp]
+
+theorem Orbit.growth {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) {S : ℕ → ℕ}
+    (bounds : ∀ n : ℕ, ((2 : ℝ)^μ)^n ≤ 2 * (S n : ℝ) ∧ (S n : ℝ) ≤ ((2 : ℝ)^μ)^n) :
+    ∃ c : ℕ, 0 < c ∧ ∀ᶠ n in atTop, Ready n (S n) (n/c) ∧ n ≤ (2*c)*(n/c) := by
+  obtain ⟨c,hc⟩ := exists_nat_gt (2/μ)
+  have pc : (0 : ℝ) < c := lt_trans (by positivity) hc
+  exact ⟨c,by exact_mod_cast pc,growthAt hp hu bounds hc⟩
 
 /-- Uniform seeds counted with multiplicity. One fixed sampler works for
 all machines and all polynomial tail exponents. -/

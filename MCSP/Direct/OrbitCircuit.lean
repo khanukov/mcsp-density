@@ -6,7 +6,7 @@ namespace Orbit
 open Finset
 open scoped Classical
 noncomputable section
-variable {N n d v S : ℕ} {F : Type} [Field F] [Algebra Bit F]
+variable {N n d v S : ℕ} {F : Type} [CommRing F] [Algebra Bit F]
     {B : Basis (Fin n) Bit F} {s : Store N} {x : Fin N → F} {gen : F}
 
 theorem dot (hg : ∀ j, B j = gen ^ (j : Fin n).val)

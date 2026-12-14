@@ -19,3 +19,4 @@ Frobenius cover: 1474560 integer identities, widths 1 to 64
 Frobenius circuit GF(2^4), d=2, k=1176: 145472 gates, all 16 field arguments, every coordinate
 Frobenius circuit GF(2^8), d=2, k=1176: 951612 gates, all 256 field arguments, every coordinate
 Frobenius circuit GF(2^5), d=3, k=140049: 8935351 gates, all 32 field arguments, every coordinate
+One-head layouts: 252 matching certificates, 252 corruptions and 504 wrong lengths, maximum ceil(ticks/(N*n*k)) = 32

@@ -19,7 +19,12 @@ for required in ("Direct.mcsp", "Direct.distributional", "Direct.recursiveTail",
                  "Direct.strongMCSP", "Direct.penalty_unbounded",
                  "Direct.fullTail", "Direct.fullRoundedTail", "Direct.fullMCSP",
                  "Direct.fullRoundedMCSP", "Direct.Orbit.evaluateBuild",
-                 "Direct.FullTail.probability", "Direct.fullSource"):
+                 "Direct.FullTail.probability", "Direct.fullSource",
+                 "Direct.Loaded.paste", "Direct.Loaded.assemble", "Direct.Loaded.tail",
+                 "Direct.Loaded.roundedTail", "Direct.Loaded.probability", "Direct.Loaded.mcsp",
+                 "Direct.Loaded.roundedMCSP", "Direct.Checker.sound", "Direct.Checker.complete",
+                 "Direct.Checker.both", "Direct.Checker.exactCertificates", "Direct.Checker.roundTrip",
+                 "Direct.Checker.Segment.stream", "Direct.Checker.forced"):
     if required not in want:
         sys.exit(f"Expected audit entry missing for {required}")
 for name in want:
@@ -33,7 +38,7 @@ for name in want:
 print(f"Audited {len(want)} named declarations")
 # Also check the imports, since an explicit mathematical premise is invisible
 # to a primitive axiom count. The public types are printed above.
-pending = ["MCSP.Direct.Probability"]
+pending = ["MCSP.Direct.Comparison"]
 seen = set()
 while pending:
     module = pending.pop()

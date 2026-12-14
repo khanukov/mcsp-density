@@ -45,7 +45,7 @@ theorem fullSource {S : ℕ → ℕ} {μ : ℝ} (hp : 0 < μ) (hu : μ < 1)
   filter_upwards [h] with n hn
   refine ⟨hn.1.mass hn.2,hn.1.le,Orbit.supported _ _ _,?_⟩
   rw [Orbit.samples,dif_pos hn.1]
-  exact (Orbit.source hn.1).choose_spec.2
+  exact (Orbit.source hn.1).choose_spec.2.1
 
 end
 end Direct
