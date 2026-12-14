@@ -24,7 +24,8 @@ for required in ("Direct.mcsp", "Direct.distributional", "Direct.recursiveTail",
                  "Direct.Loaded.roundedTail", "Direct.Loaded.probability", "Direct.Loaded.mcsp",
                  "Direct.Loaded.roundedMCSP", "Direct.Checker.sound", "Direct.Checker.complete",
                  "Direct.Checker.both", "Direct.Checker.exactCertificates", "Direct.Checker.roundTrip",
-                 "Direct.Checker.Segment.stream", "Direct.Checker.forced"):
+                 "Direct.Checker.Segment.stream", "Direct.Checker.forced",
+                 "Direct.Checker.counterMachine", "Direct.Checker.counterBudget"):
     if required not in want:
         sys.exit(f"Expected audit entry missing for {required}")
 for name in want:
@@ -53,3 +54,5 @@ if seen & rank_modules or "MCSP.Direct.Full" not in seen:
     sys.exit(f"Unexpected import graph for the full proof: {sorted(seen)}")
 print("Full proof import check passed. No rank modules imported.")
 PY
+
+bash scripts/replay.sh

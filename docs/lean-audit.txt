@@ -1,56 +1,7 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-✔ [1539/1562] Built MCSP.Circuits
-✔ [1540/1562] Built MCSP.Density
-✔ [1541/1562] Built MCSP.Rao
-✔ [1544/1562] Built MCSP.Direct.Machine
-✔ [1545/1562] Built MCSP.Source
-✔ [1546/1562] Built MCSP.Code
-✔ [1549/1607] Built MCSP.Geometry
-✔ [1958/2126] Built MCSP.Replay
-✔ [2114/2165] Built MCSP.Direct.Counting
-✔ [2122/2165] Built MCSP.Direct.Loaded
-✔ [2123/2165] Built MCSP.Transfer
-✔ [2124/2165] Built MCSP.Direct.Partition
-✔ [2125/2165] Built MCSP.Machine
-✔ [2126/2165] Built MCSP.Direct.Encoding
-✔ [2127/2165] Built MCSP.Direct.Touch
-✔ [2128/2165] Built MCSP.Direct.Finite
-✔ [2129/2165] Built MCSP.Selector
-✔ [2130/2165] Built MCSP.Direct.Circuit
-✔ [2131/2165] Built MCSP.FiniteMCSP
-✔ [2132/2165] Built MCSP.Direct.Arithmetic
-✔ [2133/2165] Built MCSP.Direct.Source
-✔ [2134/2165] Built MCSP.Direct.Main
-✔ [2135/2165] Built MCSP.Direct.Address
-✔ [2136/2165] Built MCSP.Direct.Matrix
-✔ [2137/2165] Built MCSP.Direct.Asymptotic
-✔ [2138/2165] Built MCSP.Direct.Mux
-✔ [2139/2165] Built MCSP.Direct.Rate
-✔ [2140/2165] Built MCSP.Direct.Rank
-✔ [2141/2165] Built MCSP.Direct.Orbit
-✔ [2142/2165] Built MCSP.Direct.Bound
-✔ [2143/2165] Built MCSP.Direct.OrbitMatrix
-✔ [2144/2165] Built MCSP.Direct.Limits
-✔ [2145/2165] Built MCSP.Direct.OrbitCircuit
-✔ [2146/2165] Built MCSP.Direct.Theorem
-✔ [2147/2165] Built MCSP.Direct.Interpolate
-✔ [2148/2165] Built MCSP.Direct.OrbitRate
-✔ [2149/2165] Built MCSP.Direct.Bridge
-✔ [2150/2165] Built MCSP.Direct.Strong
-✔ [2151/2165] Built MCSP.Direct.Full
-✔ [2152/2165] Built MCSP.Direct.Recursion
-✔ [2153/2165] Built MCSP.Direct.Probability
-✔ [2154/2165] Built MCSP.Direct.Checks
-✔ [2155/2165] Built MCSP.Direct.Feedback
-✔ [2156/2165] Built MCSP.Direct.LoadedCount
-✔ [2157/2165] Built MCSP.Direct.Sweeps
-✔ [2158/2165] Built MCSP.Direct.LoadedRate
-✔ [2159/2165] Built MCSP.Direct.ScanMachine
-✔ [2160/2165] Built MCSP.Direct.Verifier
-✔ [2161/2165] Built MCSP.Direct.LoadedFull
-✔ [2162/2165] Built MCSP.Direct.Rational
-✔ [2163/2165] Built MCSP.Direct.Comparison
-✔ [2164/2165] Built MCSP
+✔ [2163/2166] Built MCSP.Direct.Counter
+✔ [2164/2166] Built MCSP.Direct.Comparison
+✔ [2165/2166] Built MCSP
 Build completed successfully.
 'MCSP.circuit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MCSP.xor_cost' does not depend on any axioms
@@ -421,5 +372,24 @@ Direct.Checker.moveTrack {A : Type} {i : ℕ} (c : A) (W : ℕ → Option A) (xs
   Direct.Checker.Segment (Direct.Checker.hardware (fun q x => (x, q)) c) (some false, c) i
     (Direct.Checker.patch W i (xs ++ [a])) (2 * (xs.length + 1) + 2) (none, a) (i - 1)
     (Direct.Checker.patch W i (c :: xs))
-Audited 130 named declarations
+'Direct.Checker.increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Checker.decrement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Checker.sequenceStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Checker.counterMachine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Checker.visit' depends on axioms: [propext, Quot.sound]
+'Direct.Checker.zeroExtend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Checker.counterBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Direct.Checker.counterMachine {n i : ℕ} (loaded : Bool) (j : Fin (Direct.Checker.blocks n)) (W : ℕ → Option Bool)
+  (hi : 0 < i) (home : W (i - 1) = none) (stop : W (i + Direct.Checker.registerWidth n) = none) :
+  Direct.Checker.Segment (Direct.Checker.hardware (Direct.Checker.tick loaded) true) (some false, true) i
+    (Direct.Checker.patch W i
+      (Direct.Checker.digits (Direct.Checker.registerWidth n) (Direct.Checker.address loaded n ↑j)))
+    (2 * Direct.Checker.registerWidth n + 2) (none, decide (↑j + 1 = Direct.Checker.blocks n)) (i - 1)
+    (Direct.Checker.patch W i
+      (Direct.Checker.digits (Direct.Checker.registerWidth n)
+        (Direct.Checker.address loaded n ((↑j + 1) % Direct.Checker.blocks n))))
+Direct.Checker.counterBudget (n : ℕ) (hn : 0 < n) : ∑ _j, (2 * Direct.Checker.registerWidth n + 2) ≤ 6 * 2 ^ n
+Audited 137 named declarations
 Full proof import check passed. No rank modules imported.
+Replaying 1298 safe constants in 53 project modules, 798 excluded
+Kernel replay passed

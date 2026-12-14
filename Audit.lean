@@ -167,3 +167,12 @@ import MCSP
 #check Direct.Checker.roundTrip
 #check Direct.Checker.Segment.stream
 #check Direct.Checker.moveTrack
+#print axioms Direct.Checker.increment
+#print axioms Direct.Checker.decrement
+#print axioms Direct.Checker.sequenceStep
+#print axioms Direct.Checker.counterMachine
+#print axioms Direct.Checker.visit
+#print axioms Direct.Checker.zeroExtend
+#print axioms Direct.Checker.counterBudget
+#check Direct.Checker.counterMachine
+#check Direct.Checker.counterBudget

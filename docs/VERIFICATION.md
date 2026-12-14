@@ -1,6 +1,8 @@
 # Verification scope for version 0.4.0
 
-Lean 4.19.0 and Mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b` are pinned. The default target imports all project modules. [Audit.lean](../Audit.lean) prints dependency reports and the main theorem types. The [saved transcript](lean-audit.txt) is from a clean build of the project using a shared dependency cache.
+Lean 4.19.0 and Mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b` are pinned. The default target imports all project modules. [Audit.lean](../Audit.lean) prints dependency reports and the main theorem types. The [saved transcript](lean-audit.txt) is from a local build with cached dependencies, including the counter extension after the clean lower-bound build.
+
+After building, [replay.sh](../scripts/replay.sh) loads a base environment with the Mathlib imports and sends the project's safe, non-partial declarations to Lean's kernel using [Environment.replay](../scripts/KernelReplay.lean). It rejects project axiom declarations and checks that the principal endpoints were introduced in the replay. Generated implementation helpers marked unsafe or partial are excluded by this Lean API. This is a second kernel pass over the statements actually present in the code. It provides no proof of any omitted theorem.
 
 ## Loaded input lower bound
 
@@ -28,10 +30,11 @@ The only finiteness needed for this count is that of the control. The theorem ev
 | [Verifier.lean](../MCSP/Direct/Verifier.lean) | `characterization` identifies the block checks with polynomial output. `verified` gives soundness, coverage and a scan budget of 80NSn. `both` covers both roundings and both layout charges eventually for every integer c > 2/μ. The output comparisons are pointwise and the additional charges are specified in `budget`. |
 | [Rational.lean](../MCSP/Direct/Rational.lean) | `guard_iff` verifies the integer power tests. `exactCertificates` proves the union of gate and polynomial certificates is exactly MCSP. `family_size` gives the cap 2^(n+nk) for the polynomial branch. |
 | [ScanMachine.lean](../MCSP/Direct/ScanMachine.lean) | `roundTrip` executes a delimited transducer by 2w+2 actual transitions, including the two delimiters. `forced` rules out another accepting time from the same starting configuration. `Segment.stream` produces a stationary-input path fragment. `moveTrack` implements one physical unit shift. These fragments start on a prepared tape. |
+| [Counter.lean](../MCSP/Direct/Counter.lean) | `counterMachine` implements a delimited binary increment or decrement with a width-independent transition table. `sequenceStep` checks wraparound and the final flag. `visit` is a permutation, `zeroExtend` checks padding, and `counterBudget` bounds all counter passes by 6N steps. |
 
 ### Remaining machine theorem
 
-For each rational μ in (0,1), c > 2/μ, rounding and tape convention, the remaining goal quantifies **one finite machine before the input length**. It must recognize the exact language at every length and eventually have a branch of at most C·NSn steps for each `Orbit.samples` word. An implementation must handle initialization from each actual initial configuration, binary parameter calculations, slot delimiters, the successive transducers, counter updates, comparison and end checks, and the general circuit branch. It must prove that every accepting run is sound and count the complete fast run. The integer guard and the certificate disjunction alone do not supply the machine. No assertion of this endpoint is included in the Lean audit.
+For each rational μ in (0,1), c > 2/μ, rounding and tape convention, the remaining goal quantifies **one finite machine before the input length**. It must recognize the exact language at every length and eventually have a branch of at most C·NSn steps for each `Orbit.samples` word. An implementation must handle initialization from each actual initial configuration, binary parameter calculations, slot delimiters, the successive transducers, dispatch between counter and arithmetic, comparison and end checks, and the general circuit branch. It must prove that every accepting run is sound and count the complete fast run. The integer guard and the certificate disjunction alone do not supply the machine. No assertion of this endpoint is included in the Lean audit.
 
 ## End-to-end stream lower bound
 

@@ -18,7 +18,7 @@ The lower bounds apply to every fixed sound nondeterministic machine, with const
 ## New in 0.4.0
 
 - [Theorem 10, §8](paper/mcsp-density.pdf#page=12) records crossing lists at many cuts. The [splice](MCSP/Direct/Loaded.lean) preserves the lists needed for the next cut. [Loaded.mcsp and Loaded.roundedMCSP](MCSP/Direct/LoadedFull.lean) and [Loaded.probability](MCSP/Direct/Comparison.lean) give the two roundings and the real exponential tail. No multiplication-rank hypothesis enters either lower bound.
-- [Theorem 11, §9](paper/mcsp-density.pdf#page=12) gives a matching upper bound for the loaded **source distribution**. [Checker.sound and Checker.complete](MCSP/Direct/Feedback.lean) allow every binary feedback vector, including reducible moduli, and recover the chosen field sampler. [Checker.both](MCSP/Direct/Verifier.lean) bounds the block scans and [Checker.exactCertificates](MCSP/Direct/Rational.lean) identifies the accepted certificate language. [Checker.roundTrip](MCSP/Direct/ScanMachine.lean) compiles a single delimited scan to actual transitions. The uniform controller, initialization, full I/O and circuit fallback have yet to be assembled into one machine in Lean. See [the exact verification boundary](docs/VERIFICATION.md#source-specific-upper-bound).
+- [Theorem 11, §9](paper/mcsp-density.pdf#page=12) gives a matching upper bound for the loaded **source distribution**. [Checker.sound and Checker.complete](MCSP/Direct/Feedback.lean) allow every binary feedback vector, including reducible moduli, and recover the chosen field sampler. [Checker.both](MCSP/Direct/Verifier.lean) bounds the block scans and [Checker.exactCertificates](MCSP/Direct/Rational.lean) identifies the accepted certificate language. [Checker.roundTrip](MCSP/Direct/ScanMachine.lean) compiles a single delimited scan to actual transitions. [Checker.counterMachine](MCSP/Direct/Counter.lean) checks the fixed-control binary counter for both input orders. The uniform controller, initialization, full I/O and circuit fallback have yet to be assembled into one machine in Lean. See [the exact verification boundary](docs/VERIFICATION.md#source-specific-upper-bound).
 
 ## Separate input stream
 
@@ -57,7 +57,7 @@ bash scripts/audit.sh
 bash scripts/test.sh
 ```
 
-The Lean audit builds all modules, checks 130 named declarations for unexpected axioms and prints the main theorem types. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
+The Lean audit builds all modules, checks 137 named declarations for unexpected axioms and prints the main theorem types. The final step replays the project declarations through the Lean kernel against the imported Mathlib modules. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
 
 ## Provenance
 
