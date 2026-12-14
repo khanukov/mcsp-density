@@ -1,6 +1,6 @@
 # Archiving the draft
 
-The archive contains a manuscript and supporting software. Version 0.2.0 is a dated research draft. There is no DOI or assertion of peer review. Dmitry Khanukov is the project initiator and the proposed creator for the research artifact. Final manuscript attribution and author approval must be settled before a deposit. The code and text have no explicit reuse license in this review version. The creator should choose the licenses before a public release. No third-party paper, Mathlib source tree, credentials or original private handoff is bundled.
+The archive contains a manuscript and supporting software. Version 0.3.0 is a dated research draft. There is no DOI or assertion of peer review. Dmitry Khanukov is the project initiator and the proposed creator for the research artifact. Final manuscript attribution and author approval must be settled before a deposit. The code and text have no explicit reuse license in this review version. The creator should choose the licenses before a public release. No third-party paper, Mathlib source tree, credentials or original private handoff is bundled.
 
 ## Proposed preprint record
 
@@ -8,7 +8,7 @@ The archive contains a manuscript and supporting software. Version 0.2.0 is a da
 |---|---|
 | Resource type | Publication, Preprint |
 | Title | Block independence and time lower bounds for small-threshold MCSP |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Language | English |
 | Creator for confirmation | Khanukov, Dmitry |
 | Subjects | Computational complexity, minimum circuit size problem, bounded independence, Turing machines, Lean 4 |
@@ -17,7 +17,7 @@ The archive contains a manuscript and supporting software. Version 0.2.0 is a da
 
 **Proposed description**
 
-We study exact MCSP on one work tape with a separate one-way input. A finite acceptance-density inequality for nondeterministic traces is combined with a blockwise polynomial source. For every fixed 0 < μ < 1, N = 2^n and S = 2^floor(μn), the paper derives an Ω(NS) shortest-accepting-time lower bound with inverse-polynomial exceptional probability on a distribution of YES inputs. Lean 4 verifies the proof from the machine model through the asymptotic lower bound with a denominator given by any fixed positive number of iterated logarithms of N. The Ω(NS) implication in Lean has one explicit mathematical premise, a published linear upper bound on binary multiplication rank in finite fields. The artifact includes the definitions, proofs, pinned dependencies and finite checks. This is an AI-assisted research draft.
+We study exact MCSP on one work tape with a separate one-way input. A finite acceptance-density inequality for nondeterministic traces is combined with a blockwise polynomial source. For every fixed 0 < μ < 1, N = 2^n and S = 2^floor(μn), the paper derives an Ω(NS) shortest-accepting-time lower bound with inverse-polynomial exceptional probability on a distribution of YES inputs. A Frobenius construction covers consecutive exponents by shifted powers of four and compiles each fixed polynomial into a single binary matrix followed by a field inner product. Lean 4 verifies the Ω(NS) bound and probability estimate for both threshold roundings without a multiplication-rank premise. The artifact includes the definitions, proofs, pinned dependencies and finite checks. This is an AI-assisted research draft.
 
 ## Release procedure
 

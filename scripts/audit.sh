@@ -16,7 +16,10 @@ out = pathlib.Path(sys.argv[1]).read_text()
 want = re.findall(r"^#print axioms (\S+)", pathlib.Path("Audit.lean").read_text(), re.M)
 for required in ("Direct.mcsp", "Direct.distributional", "Direct.recursiveTail",
                  "Direct.recursiveMCSP", "Direct.iteratedMCSP", "Direct.iteratedTail",
-                 "Direct.strongMCSP", "Direct.penalty_unbounded"):
+                 "Direct.strongMCSP", "Direct.penalty_unbounded",
+                 "Direct.fullTail", "Direct.fullRoundedTail", "Direct.fullMCSP",
+                 "Direct.fullRoundedMCSP", "Direct.Orbit.evaluateBuild",
+                 "Direct.FullTail.probability", "Direct.fullSource"):
     if required not in want:
         sys.exit(f"Expected audit entry missing for {required}")
 for name in want:
@@ -28,4 +31,20 @@ for name in want:
     if unexpected:
         sys.exit(f"{name} has unexpected dependencies {unexpected}")
 print(f"Audited {len(want)} named declarations")
+# Also check the imports, since an explicit mathematical premise is invisible
+# to a primitive axiom count. The public types are printed above.
+pending = ["MCSP.Direct.Probability"]
+seen = set()
+while pending:
+    module = pending.pop()
+    if module in seen:
+        continue
+    seen.add(module)
+    src = pathlib.Path(*module.split(".")).with_suffix(".lean").read_text()
+    pending.extend(re.findall(r"^import (MCSP[.][A-Za-z0-9_.]+)", src, re.M))
+rank_modules = {"MCSP.Direct." + m for m in
+                ("Rank", "Bridge", "Strong", "Interpolate", "Recursion")}
+if seen & rank_modules or "MCSP.Direct.Full" not in seen:
+    sys.exit(f"Unexpected import graph for the full proof: {sorted(seen)}")
+print("Full proof import check passed. No rank modules imported.")
 PY

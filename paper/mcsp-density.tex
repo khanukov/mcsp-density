@@ -25,12 +25,12 @@
 \newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
 \begin{document}
 \thispagestyle{plain}
-\noindent{\sffamily\small\bfseries\color{sea}COMPUTATIONAL COMPLEXITY\quad / \quad WORKING PAPER \quad 0.2.0}
+\noindent{\sffamily\small\bfseries\color{sea}COMPUTATIONAL COMPLEXITY\quad / \quad WORKING PAPER \quad 0.3.0}
 \par\vspace{9pt}
 {\noindent\LARGE\bfseries\color{ink}Block independence and time lower bounds\\[3pt]
 for small-threshold MCSP\par}
 \vspace{6pt}
-\noindent{\large Dmitry Khanukov\quad{\small\itshape Research project}}\hfill 14 December 2026
+\noindent{\large Dmitry Khanukov}\hfill 14 December 2026
 \par\noindent{\color{sea}\rule{\linewidth}{0.9pt}}
 \begin{abstract}
 We study exact recognition of truth tables of circuits of size at most
@@ -40,17 +40,17 @@ input, we give a distribution on YES instances on which the shortest
 accepting time is $\Omega(NS)$ except with inverse-polynomial probability.
 The proof bounds the density of an acceptance set by combining local
 computations across visits to a work-tape strip. A polynomial source
-makes any $k=\Theta_\mu(S)$ blocks of $\Theta(n)$ bits independent and uniform. Selecting one bit of a block inside a
-power table keeps the fixed-seed circuit cost within $S$. This removes a
-factor of $\log N$ from the single-bit application. The argument uses a
-published rank bound for finite fields. Lean verifies the reduction to
-this bound. It independently proves $\Omega(NS/\log\log N)$ and its
-analogues for any fixed number of iterated logarithms, including the
-probability estimate, without an external rank hypothesis.
+makes any $k=\Theta_\mu(S)$ blocks of $\Theta(n)$ bits independent and uniform.
+We cover the consecutive exponents by short Frobenius orbits and
+translates, then tabulate a single binary matrix to compute the entire
+field output within the fixed-seed gate budget. Lean 4 verifies the
+result for both standard roundings of the threshold, from individual
+machine transitions through the exceptional probability bound. This
+proof needs no estimate on the bilinear rank of field multiplication.
 \end{abstract}
 
 \section{The result and the model}
-All logarithms are binary. A truth table lists the values on the $n$-bit
+Unmarked logarithms are binary. A truth table lists the values on the $n$-bit
 addresses in increasing binary order. Let $Y_{n,S}$ denote the tables of
 Boolean circuits with at most $S$ gates. We count each AND, OR and NOT gate,
 with fan-in two, two and one respectively. Wires, fan-out, input variables
@@ -88,7 +88,9 @@ gives time $\Omega(Nk/\log N)$. With symbols of $m=\Theta(\log N)$ bits, the
 strip can be $m$ times wider. The machine can cache one symbol for
 $O(\log N)$ extra bits per boundary. It remains to realize these blocks by
 small Boolean circuits. Section~\ref{sec:source} does so by multiplying one
-power table by an address-dependent field element.
+power table by an address-dependent field element. For the independent
+Lean proof, Section~\ref{sec:lean} gives a different synthesis and
+charges partial blocks directly on the bit input.
 
 \topic{Scope}
 The bound concerns exact acceptance and the distribution specified below.
@@ -406,7 +408,7 @@ gate estimate also pays for computing the forms and all remaining additions.
 \end{proof}
 
 \section{Thresholds and the limit of bit independence}
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\begin{proof}[First proof of Theorem~\ref{thm:main}]
 With $s$ gate slots, pad by unused gates. Each slot has a type and at most
 two pointers, and one additional pointer names the output. Even allowing
 all $n+s+2$ wire names at every slot gives
@@ -444,6 +446,7 @@ Fixed-seed construction & Order $k$ & $m=1$ & $m=2^{\lfloor\log n\rfloor}$\\
 Horner & $\Theta(S/n^2)$ & $\Omega(NS/n^3)$ & $\Omega(NS/n^2)$\\
 Single binary matrix & $\Theta_\mu(S/n)$ & $\Omega(NS/n^2)$ & $\Omega(NS/n)$\\
 Linear multiplication rank & $\Theta_\mu(S)$ & $\Omega(NS/n)$ & $\Omega(NS)$\\
+Frobenius cover (\S\ref{sec:orbit}) & $\Theta_\mu(S)$ & $\Omega(NS/n)$ & $\Omega(NS)$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -485,9 +488,157 @@ Theorem~\ref{thm:order} limits bit independence. It does not preclude the
 larger $mk$ budget for structured sets of coordinates. It also says
 nothing about optimality of the time bound among other methods.
 
-\section{An elementary bound checked in Lean}\label{sec:lean}
+\section{An elementary proof of the full bound in Lean}\label{sec:lean}
 
-The following alternative proof avoids the external multiplication theorem.
+We give a second proof of Theorem~\ref{thm:main}. It uses a single
+binary matrix to evaluate the whole field polynomial. The key is to
+choose the matrix inputs so that their binary linear span supplies long
+segments of powers of the argument. This avoids all estimates on tensor
+rank. We use the first $m=2^{\lfloor\log n\rfloor}$ coordinates in a
+power basis as our block. This coordinate projection has the same
+uniformity property as Lemma~\ref{lem:projection}, by the same
+interpolation argument.
+
+\subsection{A cover by powers of four}\label{sec:orbit}
+Let $1\le d\le n$ and define
+\[
+ r_0=\lfloor\log_3(d^3)\rfloor,\qquad M_0=3^{r_0+1},
+ \qquad d^3<M_0\le3d^3 .
+\]
+Assume $v\ge M_0 4^d+3$ and put $k=vd^3$. There are $4d^2$ column
+exponents and $4v$ row exponents, allowing repetitions,
+\[
+ u_0=0,\quad u_{i+1}=4^{id}\bmod M_0,\qquad
+ b_{s,q}=
+ \begin{cases}
+ M_0q+s & (s=0,1,2),\\
+ q & (s=3),
+ \end{cases}
+ \quad 0\le q<v .
+\]
+\begin{lemma}[Integer exponent cover]\label{lem:cover}
+Every $0\le e<k$ can be written
+$e=u_i4^t+b_{s,q}$ with $0\le i<4d^2$ and $0\le t<d$.
+\end{lemma}
+\begin{proof}
+First, $4^z$ for $0\le z<3^r$ runs through the residues congruent
+to $1$ modulo $3$ in $\mathbb Z/3^{r+1}\mathbb Z$. Indeed
+$4^{3^r}=1+3^{r+1}(1+3a_r)$ for some nonnegative integer $a_r$,
+by cubing from $a_0=0$. Thus advancing $z$ by $3^r$ adds $3^{r+1}$
+modulo $3^{r+2}$, since $4^z\equiv1\bmod 3$. The three lifts of each
+residue are reached by advancing zero, one or two times. This proves
+the assertion by induction starting at $r=0$.
+
+For $e<v$ use $i=t=0$ and $(s,q)=(3,e)$. Otherwise put
+$s=(e-1)\bmod3$. Choose $z<3^{r_0}$ with $4^z\equiv e-s\bmod M_0$
+and write $z=ad+t$ with $t<d$. Then $a<d^2$, and
+$u_{a+1}4^t+s$ is congruent to $e$ modulo $M_0$ and is smaller than
+$v\le e$. The difference is $M_0 q$ for $0\le q<v$ since $e<vd^3$.
+This gives an equality of integers, so the identity of monomials
+also holds at $x=0$.
+\end{proof}
+
+\subsection{Compiling the polynomial}
+Fix one representation $(i(e),t(e),j(e))$ per exponent, with $j=(s,q)$
+a row. Put $U_i=x^{u_i}$. For every choice of coefficients $a$,
+\[
+ L_j(U)=\sum_{e:\,j(e)=j}a_e U_{i(e)}^{4^{t(e)}},\qquad
+ P_a(x)=\sum_j L_j(U)\, x^{b_j}.
+\]
+Each $L_j$ is binary linear because the $4^t$ power is the $2t$-fold
+Frobenius map. In particular, its coefficients can be incorporated into
+the wiring of a fixed binary matrix with $4d^2 n$ inputs and $4vn$
+outputs. We never allocate a separate powering circuit for each $e$.
+For example, $d=2$ gives $M_0=9$. For $v=147$ and $e=157$ we can
+choose $s=0$, $z=1$, $u_1=1$, $t=1$ and $q=17$. The corresponding
+term contributes $a_{157}U_1^4$ to the row multiplied by $x^{153}$.
+
+Build $x^p$ and $(x^{M_0})^p$ through $p=v$, which includes all
+the required inputs and offsets. Group the matrix inputs by coordinate
+and then into groups of $d$ columns. For each of the $4dn$ groups
+build all $2^d$ parities, each at cost at most $4d$. An output takes
+one parity from each group and adds them. A row uses at most two
+field products, one for its shift and one for the weighted value,
+and one field addition. Multiplex the coordinate selected by the low
+address bits. The exact budget in the formal proof is
+\begin{align*}
+ &26vn^2+(4dn)2^d(4d)+(4vn)(4\cdot4dn)\\
+ &\qquad+4v(26n^2+4n)+m(2\log m+1)+4m
+ \ \le\ 4096n^3v.
+\end{align*}
+Here $2^d\le v$, $d,m\le n$ and $\log m\le n$. The argument counts
+all Boolean gates for each fixed seed, including the final selection.
+
+\topic{Parameters}
+Choose an integer $c>2/\mu$, $d=\lfloor n/c\rfloor$ and
+$v=\lfloor S/(4096n^3)\rfloor$. For either threshold,
+$24576\,n^6 4^d\le S$ eventually, since $2/c<\mu$. This implies
+$v\ge M_0 4^d+3$. Also $n\le 2cd$ eventually and the floor in $v$
+loses at most a factor of two. Consequently
+\[
+ S\le 8192(2c)^3 k,\qquad k\le S,\qquad 4096n^3v\le S.
+\]
+Thus every seed fits the circuit budget with $k=\Theta_\mu(S)$
+independent blocks. At lengths outside the stated window, take
+the constant zero table. Neither the machine nor the desired tail
+exponent enters the sampler.
+
+\subsection{Certified transfer on the original bit stream}
+
+The Lean proof implements a second transfer which needs no cache.
+It drains and pads a chosen short accepting computation to a common
+horizon $T$. A transition taking the input cursor from $i$ to $i+1$
+assigns bit $i$ to its active part. The code records the state, input
+symbol, head and cursor at each change of ownership. Recording the
+symbol handles stationary input steps. The tape is partitioned at
+every time, including cells not under the head. When ownership of a
+strip changes epoch, the code fixes its contents. The proof reconstructs
+a single legal run by assigning each space-time cell to its donor.
+The accepted word always has the original bit-input semantics.
+
+For a part owning positions $J$, write $P$ for its number of switches
+and $I(J)$ for the aligned blocks meeting $J$. Then
+\[
+ m|I(J)|\le |J|+m(P+1).
+\]
+Indeed, if a block contains positions consumed both inside and outside the
+part, there must be a switch with the cursor in that block between their
+consumption times. Allow one further incomplete block at the end.
+For a code costing $\ell\ge |J|$, a singleton projection already pays
+for the entire part. Otherwise $m(P+1)\le\ell<|J|$ under the encoding
+below. Hence $2|J|\le mk$ guarantees $|I(J)|\le k$ whenever the projection
+law is needed. This is the key step in applying block independence to
+a machine that reads individual bits.
+
+More precisely take $W=3n$, $g\ge1$ with $|\Gamma|\le2^g$,
+$r=\lfloor k/(64g)\rfloor$, strip width $b=nr$, and local epoch length
+$e=16bg$ bits. The code charges $3W+5WP+(W+bg)J'$ bits to a part with
+$J'$ snapshot events. Grouping codes by part and length adds $3W+An$
+bits per nonempty projection. With $T=N+\lfloor Nr/(4096(A+1))\rfloor$,
+the total charged loss is bounded by
+\[
+ 6W+An+2(11W+An)(\lfloor T/b\rfloor+\lfloor N/e\rfloor)
+       +2(W+bg)\lfloor N/e\rfloor.
+\]
+It is less than $N/2$ for $r\ge4096(A+1)$ and $N\ge4096(A+1)n$.
+Since $2e\le mk$ and $\log |Y_{n,S}|\le6nS\le 6N/64$ eventually,
+the counting argument excludes a fast fraction greater than $N^{-A}$.
+Since $k\le128gr$ eventually, the proof can use the explicit constant
+\[
+ C=8192(2c)^3\cdot128g\cdot4096(A+1)
+\]
+at time $\lfloor NS/C\rfloor$ for an integer $A\ge1$. Increasing a real
+exponent to a larger integer gives the stated estimate for every
+real $A>0$. This part requires soundness alone. With completeness,
+taking $A=1$ gives an accepted YES table on which every accepting
+run has length greater than $NS/C$. This finishes the second proof
+of Theorem~\ref{thm:main}.
+
+\section{A separate recursive bound}
+
+This section records a weaker bound for comparison. It quantifies
+the cost of recursively reducing the multiplication rank in the first
+approach. It is independent of the exponent cover.
 Set $H(n)=2(\lfloor\log n\rfloor+1)$ for $n\ge1$. Write $H^{\circ j}$
 for $j$ compositions, with $H^{\circ 0}(n)=n$. Define
 \[
@@ -581,50 +732,10 @@ $p=\lfloor n/b_n(n)\rfloor$ we have $Dp\le n^2$ and $n\le f(n)p$, hence
 $k=\Omega_\mu(S/f(n))$. With the external linear bound one can take
 $p=n$ and obtain $k=\Theta_\mu(S)$ by the same verified argument.
 
-\subsection{Certified transfer on the original bit stream}
-
-The Lean proof implements a second transfer which needs no cache.
-It drains and pads a chosen short accepting computation to a common
-horizon $T$. A transition taking the input cursor from $i$ to $i+1$
-assigns bit $i$ to its active part. The code records the state, input
-symbol, head and cursor at each change of ownership. Recording the
-symbol handles stationary input steps. The tape is partitioned at
-every time, including cells not under the head. When ownership of a
-strip changes epoch, the code fixes its contents. The proof reconstructs
-a single legal run by assigning each space-time cell to its donor.
-The accepted word always has the original bit-input semantics.
-
-For a part owning positions $J$, write $P$ for its number of switches
-and $I(J)$ for the aligned blocks meeting $J$. Then
-\[
- m|I(J)|\le |J|+m(P+1).
-\]
-Indeed, if a block contains positions consumed both inside and outside the
-part, there must be a switch with the cursor in that block between their
-consumption times. Allow one further incomplete block at the end.
-For a code costing $\ell\ge |J|$, a singleton projection already pays
-for the entire part. Otherwise $m(P+1)\le\ell<|J|$ under the encoding
-below. Hence $2|J|\le mk$ guarantees $|I(J)|\le k$ whenever the projection
-law is needed. This is the key step in applying block independence to
-a machine that reads individual bits.
-
-More precisely take $W=3n$, $g\ge1$ with $|\Gamma|\le2^g$,
-$r=\lfloor k/(64g)\rfloor$, strip width $b=nr$, and local epoch length
-$e=16bg$ bits. The code charges $3W+5WP+(W+bg)J'$ bits to a part with
-$J'$ snapshot events. Grouping codes by part and length adds $3W+An$
-bits per nonempty projection. With $T=N+\lfloor Nr/(4096(A+1))\rfloor$,
-the total charged loss is bounded by
-\[
- 6W+An+2(11W+An)(\lfloor T/b\rfloor+\lfloor N/e\rfloor)
-       +2(W+bg)\lfloor N/e\rfloor.
-\]
-It is less than $N/2$ for $r\ge4096(A+1)$ and $N\ge4096(A+1)n$.
-The implementation may use $r=p\lfloor (vnd)/(64g)\rfloor$ instead,
-which obeys the same capacity bound and has the same order.
-Since $2e\le mk$ and $\log |Y_{n,S}|\le6nS\le 6N/64$ eventually,
-the counting argument excludes a fast fraction greater than $N^{-A}$.
-This proves Theorem~\ref{thm:elementary}. The two transfers use different
-finite encodings and share the same asymptotic principle.
+To finish Theorem~\ref{thm:elementary}, apply the preceding bit-stream
+transfer with $r=p\lfloor(vnd)/(64g)\rfloor$, which obeys $64gr\le k$
+and has order $k$ for fixed $g$. The same time calculation now includes
+the factor $f(n)$ because $S=O_\mu(k f(n))$.
 
 \section{Relation to earlier work and verification}
 Maass \cite[Lemmas 2.2, 2.3, 3.4 and 3.5]{maass} already uses tape
@@ -666,21 +777,38 @@ binary matrices. This distinction matters when $k$ is exponential in $n$.
 No originality is claimed for interpolation, tabulation, multiplication
 rank, or the support bound in isolation.
 
+Using Frobenius to reduce polynomial evaluation costs has precedents
+in automorphic evaluation \cite{ers}. The ingredient here is an integer
+cover using powers of four modulo powers of three, combined with one
+fixed binary map and an explicit Boolean budget. The cost model
+includes additions, linear maps and the bit selector.
+
 \topic{Verification boundary}
 The main checked route in \texttt{MCSP/Direct} builds on the project's
-earlier adaptive splicing code \cite{prior}. It extends the work alphabet,
-counts partially touched blocks, builds a circuit for the whole field
-output and proves an elementary recursive rank estimate.
-\texttt{Direct.recursiveTail} and \texttt{Direct.iteratedMCSP} prove
-Theorem~\ref{thm:elementary}. The only extra hypothesis for
-\texttt{Direct.strongMCSP} is \texttt{Direct.LinearRank}, eventual
-binary multiplication rank at most $68n$. The cited estimate proves
-that fact on paper. We have no Lean proof of that general linear bound.
+earlier adaptive splicing code \cite{prior}. The following declarations
+establish Theorem~\ref{thm:main} without importing the rank modules.
+All names use the \texttt{Direct} namespace.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim & Lean declaration\\
+\midrule
+Independent blocks and support & \texttt{fullSource}\\
+Counts for $2^{\lfloor\mu n\rfloor}$ and $\lfloor2^{\mu n}\rfloor$ & \texttt{fullTail}, \texttt{fullRoundedTail}\\
+Normalized real-exponent tail & \texttt{FullTail.probability}\\
+Worst-case accepting time & \texttt{fullMCSP}, \texttt{fullRoundedMCSP}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The separate implication
+\texttt{Direct.strongMCSP} takes \texttt{Direct.LinearRank} as a
+premise. The published rank estimate used in Section~4 has not itself
+been formalized here.
 The separate cached-reader argument, movement variant, polynomial example
 and complete optimality proof for independence lie outside these declarations.
 
-The project used AI assistance in proof development, formalization, tests
-and writing. This draft has not undergone independent scientific review.
+The author used AI assistance in proof development, formalization,
+testing and writing. This draft has not undergone independent scientific review.
 
 \clearpage
 \begin{thebibliography}{10}\small
@@ -701,6 +829,9 @@ One-tape Turing machine and branching program lower bounds for MCSP.
 \emph{Circuit lower bounds for MCSP from local
 pseudorandom generators}. \href{https://www.cs.sfu.ca/~kabanets/papers/MCSP_lower_bounds.pdf}{Author manuscript}, February 2020, Section 4.1, Lemma~18.
 \href{https://doi.org/10.4230/LIPIcs.ICALP.2019.39}{ICALP 2019 version}.
+\bibitem{ers} M. Elia, J. Rosenthal and D. Schipani.
+Polynomial evaluation over finite fields: new algorithms and complexity bounds.
+\href{https://arxiv.org/abs/1102.4772}{arXiv:1102.4772}, 2011.
 \bibitem{lsw} A. Lempel, G. Seroussi and S. Winograd.
 On the complexity of multiplication in finite fields.
 \emph{Theoretical Computer Science} 22, 285--296, 1983.

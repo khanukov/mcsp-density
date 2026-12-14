@@ -67,3 +67,33 @@ import MCSP
 #print axioms Direct.penalty_unbounded
 #print axioms Direct.iteratedTail
 #check Direct.iteratedTail
+
+#print axioms Direct.Orbit.cubeStep
+#print axioms Direct.Orbit.coverResidue
+#print axioms Direct.Orbit.cover
+#print axioms Direct.Orbit.factor
+#print axioms Direct.Orbit.matrix
+#print axioms Direct.Orbit.evaluateBuild
+#print axioms Direct.Orbit.budget
+#print axioms Direct.Orbit.small
+#print axioms Direct.Orbit.source
+#print axioms Direct.Orbit.finiteTail
+#print axioms Direct.Orbit.growth
+#print axioms Direct.fullFromGrowth
+#print axioms Direct.fullTail
+#print axioms Direct.fullRoundedTail
+#print axioms Direct.fullHard
+#print axioms Direct.fullMCSP
+#print axioms Direct.fullRoundedMCSP
+#print Direct.FullTail
+#check Direct.Orbit.cover
+#check Direct.Orbit.evaluateBuild
+#check Direct.Orbit.finiteTail
+#check Direct.fullTail
+#check Direct.fullRoundedTail
+#check Direct.fullMCSP
+#check Direct.fullRoundedMCSP
+#print axioms Direct.fullSource
+#print axioms Direct.FullTail.probability
+#check Direct.fullSource
+#check Direct.FullTail.probability

@@ -1,35 +1,39 @@
 # Block independence and time lower bounds for small-threshold MCSP
 
-**Research draft 0.2.0 · 14 December 2026 · Lean 4.19.0**
+**Research draft 0.3.0 · 14 December 2026 · Lean 4.19.0**
 
 [Paper](paper/mcsp-density.pdf) · [LaTeX](paper/mcsp-density.tex) · [Proof map](docs/VERIFICATION.md) · [Prior work](docs/RELATED_WORK.md) · [Archiving](docs/ARCHIVING.md) · [CI](https://github.com/khanukov/mcsp-density/actions)
 
-Let $N=2^n$ and $S=2^{\lfloor\mu n\rfloor}$ with fixed $0<\mu<1$. A machine has a separate one-way read-only input and one initially blank work tape with a single head and a fixed finite alphabet. It recognizes exactly the truth tables of Boolean circuits of size at most $S$. Time on a YES word means the length of the shortest accepting branch.
+**The full $\Omega(NS)$ lower bound and the exceptional probability estimate are verified in Lean 4.** The proof in §6 uses a Frobenius construction. Its import graph excludes the multiplication-rank modules.
 
-## What the code proves
+Let $N=2^n$ and fix $0<\mu<1$. Take either $S=2^{\lfloor\mu n\rfloor}$ or $S=\lfloor 2^{\mu n}\rfloor$. Input is a one-way read-only stream of truth-table bits in binary address order. A nondeterministic machine has one initially blank work tape with a single head and a fixed finite alphabet. MCSP accepts the truth tables of AND, OR and NOT circuits with at most $S$ gates. Time on a YES word is the length of the shortest accepting branch.
 
-| Bound | Lean status | Declarations |
-|---|---|---|
-| $\Omega(NS/\log N)$ | End to end | [mcsp, distributional](MCSP/Direct/Theorem.lean) |
-| $\Omega(NS/\log\log N)$ and every fixed further iterate | End to end | [recursiveMCSP, iteratedMCSP](MCSP/Direct/Recursion.lean), [iteratedTail](MCSP/Direct/Checks.lean) |
-| $\Omega(NS)$ | One explicit external hypothesis on multiplication in finite fields | [LinearRank, strongMCSP, strongTail](MCSP/Direct/Strong.lean) |
+## Main result
 
-For the second row define $H(n)=2(1+\lfloor\log_2 n\rfloor)$. For every **fixed** integer $j\ge0$ the denominator is $H^{\circ j}(n)$, with the zero-fold iterate equal to $n$. The constant can depend on $j$. One specific distribution of YES words works for all fixed machines, all tail exponents and all these iterates. For each integer $A>0$ a suitable constant $C>0$ gives, eventually,
+There is a distribution $X_n$ on YES words for which every fixed sound machine $M$ and every real $A>0$ admit a constant $C>0$ such that, for all sufficiently large $n$,
 
 $$
-\Pr[T_M^+(X)\le NS/(C H^{\circ j}(n))]\le N^{-A}.
+\Pr[T_M^+(X_n)\le NS/C]\le N^{-A}.
 $$
 
-Probability is the fraction of uniform polynomial seeds, counting repeated outputs. The exact integer inequalities appear in [the audit](docs/lean-audit.txt). The code also proves the recursive tail for $S=\lfloor 2^{\mu n}\rfloor$. No claim covers two-sided error, unrestricted work tapes or a separation of P and NP.
+The distribution is chosen before the machine and exponent. The probability counts uniform seeds with their multiplicity. Soundness at a length means the machine accepts only YES tables. Exact recognition also requires completeness and yields a YES word with **every** accepting run longer than $NS/C$. The theorem concerns this machine model. Two-sided error, rewinding inputs and multiple work heads are outside its scope.
 
-The strongest paper bound uses a published theorem. In Lean the remaining input is that multiplication in $\mathbb F_{2^n}$ eventually admits a binary bilinear decomposition of length at most $68n$. The recursive proof gives an explicit loss that tends to infinity. The formal statement [penalty_unbounded](MCSP/Direct/Checks.lean) makes the distinction precise.
+| Result | Lean entry point |
+|---|---|
+| Worst-case time, both thresholds | [Direct.fullMCSP and Direct.fullRoundedMCSP](MCSP/Direct/Full.lean) |
+| Integer counts for fast seeds | [Direct.fullTail and Direct.fullRoundedTail](MCSP/Direct/Full.lean) |
+| Normalized probability for real exponents | [Direct.FullTail.probability](MCSP/Direct/Probability.lean) |
+| Independence of a constant fraction of S aligned blocks | [Direct.fullSource](MCSP/Direct/Probability.lean) |
+| Finite inequality with explicit constants | [Direct.Orbit.finiteTail](MCSP/Direct/OrbitRate.lean) |
 
 ## Proof outline
 
-1. Compile actual accepting paths into strip records and splice them at individual machine transitions. Counting bad fibers on a uniform seed space converts local recombination into a bound on the fraction of fast seeds.
-2. Charge each partially covered input block to a switch or EOF. This uses the original bit input and allows a source uniform on sets meeting few aligned blocks.
-3. Use polynomial interpolation on the high address bits and a multiplexer on the low bits. Tabulate binary parities of grouped input coordinates and count the resulting AND, OR and NOT gates, including all field operations.
-4. Recursively multiply in smaller fields by interpolating chunk products. The same circuit and machine proofs accept any improved decomposition.
+1. Splice actual machine transitions across work-tape strips. Count seeds in each fiber of the local records to bound the fraction admitting a short accepting path.
+2. Charge each partially covered input block to a switch or EOF. It suffices to have uniform projections on sets meeting few aligned blocks.
+3. Evaluate a random polynomial over the binary field of degree $n$ on the high address bits. Interpolation gives independent blocks. The low bits select one output coordinate.
+4. Cover consecutive exponents by $e=u_i4^t+b_j$. Each fourth-power iterate is binary linear. One tabulated matrix computes the weighted row sums from the powers $x^{u_i}$. With $d=\lfloor n/c\rfloor$, $c>2/\mu$ and $v=\lfloor S/(4096n^3)\rfloor$, the circuit handles $vd^3=\Theta_\mu(S)$ coefficients at cost at most $4096n^3v\le S$.
+
+The older [rank-based implication](MCSP/Direct/Strong.lean) still takes an explicit rank hypothesis. The [recursive bounds](MCSP/Direct/Recursion.lean) and the [baseline](MCSP/Direct/Theorem.lean) remain as comparisons. See [the audit](docs/lean-audit.txt) for the actual theorem types and axiom reports.
 
 ## Reproduce
 
@@ -41,8 +45,8 @@ bash scripts/audit.sh
 bash scripts/test.sh
 ```
 
-The Lean audit builds all modules, checks 57 named declarations for unexpected axioms and prints the main theorem types. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
+The Lean audit builds all modules, checks 76 named declarations for unexpected axioms and prints the main theorem types. Only the standard propext, Classical.choice and Quot.sound are allowed. Tests use the Python standard library. See [the regression log](docs/tests.txt). Rebuild the PDF with `cd paper && tectonic mcsp-density.tex`.
 
 ## Provenance
 
-The project was initiated by Dmitry Khanukov. Version 0.2.0 develops the D2699–D2702 and D2762–D2764 notes and adapts [earlier Lean code](https://github.com/khanukov/mcsp-adaptive-splicing/tree/201acedf3e08d93886e1c2b9c8bdd6131a213bef) from this research project. [The proof map](docs/VERIFICATION.md) distinguishes the two implementations and the remaining hypothesis. AI assistance was used in proof development, formalization, testing and writing. The manuscript has not undergone independent peer review.
+The project was initiated by Dmitry Khanukov. Version 0.3.0 develops the D2699–D2702 and D2762–D2764 notes and adapts [earlier Lean code](https://github.com/khanukov/mcsp-adaptive-splicing/tree/201acedf3e08d93886e1c2b9c8bdd6131a213bef) from this research project. [The proof map](docs/VERIFICATION.md) distinguishes the two implementations and the hypotheses of each route. AI assistance was used in proof development, formalization, testing and writing. The manuscript has not undergone independent peer review.

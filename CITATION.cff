@@ -2,17 +2,16 @@ cff-version: 1.2.0
 message: "Please cite this research artifact by version and describe its verification scope."
 title: "Block independence and time lower bounds for small-threshold MCSP"
 type: software
-version: "0.2.0"
+version: "0.3.0"
 authors:
   - family-names: Khanukov
     given-names: Dmitry
 repository-code: "https://github.com/khanukov/mcsp-density"
 abstract: >-
   Exact small-threshold MCSP with one work tape and a separate one-way input.
-  Lean 4 verifies an elementary lower bound with a loss below every fixed
-  iterate of the logarithm up to constants, including the tail estimate on
-  polynomial seeds. The lossless bound uses an explicit external premise on
-  binary multiplication rank in finite fields.
+  Lean 4 verifies the full Omega(N S) time lower bound and the inverse-polynomial
+  exception probability for both threshold roundings. A Frobenius exponent
+  cover and binary matrix synthesis avoid any multiplication-rank hypothesis.
 keywords:
   - circuit complexity
   - minimum circuit size problem

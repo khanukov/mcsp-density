@@ -15,3 +15,7 @@ Chunk interpolation n=4, h=3, extension degree=6, nodes=4, products=256
 Chunk interpolation n=5, h=3, extension degree=6, nodes=4, products=1024
 Chunk interpolation n=6, h=3, extension degree=6, nodes=6, products=4096
 Chunk interpolation n=8, h=4, extension degree=8, nodes=6, products=65536
+Frobenius cover: 1474560 integer identities, widths 1 to 64
+Frobenius circuit GF(2^4), d=2, k=1176: 145472 gates, all 16 field arguments, every coordinate
+Frobenius circuit GF(2^8), d=2, k=1176: 951612 gates, all 256 field arguments, every coordinate
+Frobenius circuit GF(2^5), d=3, k=140049: 8935351 gates, all 32 field arguments, every coordinate

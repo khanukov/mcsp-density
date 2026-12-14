@@ -1,40 +1,46 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 ✔ [1536/1553] Built MCSP.Circuits
 ✔ [1537/1553] Built MCSP.Density
-✔ [1538/1554] Built MCSP.Source
-✔ [1539/1554] Built MCSP.Geometry
-✔ [1540/1554] Built MCSP.Rao
-✔ [1541/1557] Built MCSP.Direct.Machine
-✔ [1543/1643] Built MCSP.Code
-✔ [1969/2149] Built MCSP.Replay
-✔ [2121/2149] Built MCSP.Direct.Counting
-✔ [2122/2149] Built MCSP.Direct.Partition
-✔ [2123/2149] Built MCSP.Transfer
-✔ [2124/2149] Built MCSP.Direct.Encoding
-✔ [2125/2149] Built MCSP.Machine
-✔ [2126/2149] Built MCSP.Direct.Touch
-✔ [2127/2149] Built MCSP.Direct.Finite
-✔ [2128/2149] Built MCSP.Selector
-✔ [2129/2149] Built MCSP.Direct.Circuit
-✔ [2130/2149] Built MCSP.FiniteMCSP
-✔ [2131/2149] Built MCSP.Direct.Arithmetic
-✔ [2132/2149] Built MCSP.Direct.Source
-✔ [2133/2149] Built MCSP.Direct.Main
-✔ [2134/2149] Built MCSP.Direct.Address
-✔ [2135/2149] Built MCSP.Direct.Matrix
-✔ [2136/2149] Built MCSP.Direct.Mux
-✔ [2137/2149] Built MCSP.Direct.Asymptotic
-✔ [2138/2149] Built MCSP.Direct.Rate
-✔ [2139/2149] Built MCSP.Direct.Bound
-✔ [2140/2149] Built MCSP.Direct.Rank
-✔ [2141/2149] Built MCSP.Direct.Limits
-✔ [2142/2149] Built MCSP.Direct.Theorem
-✔ [2143/2149] Built MCSP.Direct.Interpolate
-✔ [2144/2149] Built MCSP.Direct.Bridge
-✔ [2145/2149] Built MCSP.Direct.Strong
-✔ [2146/2149] Built MCSP.Direct.Recursion
-✔ [2147/2149] Built MCSP.Direct.Checks
-✔ [2148/2149] Built MCSP
+✔ [1538/1553] Built MCSP.Rao
+✔ [1539/1553] Built MCSP.Direct.Machine
+✔ [1540/1557] Built MCSP.Source
+✔ [1541/1557] Built MCSP.Code
+✔ [1544/1750] Built MCSP.Geometry
+✔ [1730/2030] Built MCSP.Replay
+✔ [2121/2155] Built MCSP.Direct.Counting
+✔ [2122/2155] Built MCSP.Direct.Partition
+✔ [2123/2155] Built MCSP.Transfer
+✔ [2124/2155] Built MCSP.Machine
+✔ [2125/2155] Built MCSP.Direct.Encoding
+✔ [2126/2155] Built MCSP.Direct.Touch
+✔ [2127/2155] Built MCSP.Direct.Finite
+✔ [2128/2155] Built MCSP.Selector
+✔ [2129/2155] Built MCSP.Direct.Circuit
+✔ [2130/2155] Built MCSP.FiniteMCSP
+✔ [2131/2155] Built MCSP.Direct.Arithmetic
+✔ [2132/2155] Built MCSP.Direct.Source
+✔ [2133/2155] Built MCSP.Direct.Main
+✔ [2134/2155] Built MCSP.Direct.Address
+✔ [2135/2155] Built MCSP.Direct.Matrix
+✔ [2136/2155] Built MCSP.Direct.Asymptotic
+✔ [2137/2155] Built MCSP.Direct.Mux
+✔ [2138/2155] Built MCSP.Direct.Rate
+✔ [2139/2155] Built MCSP.Direct.Orbit
+✔ [2140/2155] Built MCSP.Direct.Rank
+✔ [2141/2155] Built MCSP.Direct.Bound
+✔ [2142/2155] Built MCSP.Direct.OrbitMatrix
+✔ [2143/2155] Built MCSP.Direct.Limits
+✔ [2144/2155] Built MCSP.Direct.OrbitCircuit
+✔ [2145/2155] Built MCSP.Direct.Theorem
+✔ [2146/2155] Built MCSP.Direct.Interpolate
+✔ [2147/2155] Built MCSP.Direct.OrbitRate
+✔ [2148/2155] Built MCSP.Direct.Bridge
+✔ [2149/2155] Built MCSP.Direct.Strong
+✔ [2150/2155] Built MCSP.Direct.Full
+✔ [2151/2155] Built MCSP.Direct.Probability
+✔ [2152/2155] Built MCSP.Direct.Recursion
+✔ [2153/2155] Built MCSP.Direct.Checks
+✔ [2154/2155] Built MCSP
 Build completed successfully.
 'MCSP.circuit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MCSP.xor_cost' does not depend on any axioms
@@ -156,4 +162,92 @@ Direct.iteratedMCSP {Q Γ : Type} [Fintype Q] [Fintype Γ] (M : Direct.Machine Q
 'Direct.iteratedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
 Direct.iteratedTail {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) (j : ℕ) :
   Direct.ScaledTail (Direct.dyadic μ) Direct.inner^[j] Direct.speed
-Audited 57 named declarations
+'Direct.Orbit.cubeStep' depends on axioms: [propext]
+'Direct.Orbit.coverResidue' depends on axioms: [propext, Quot.sound]
+'Direct.Orbit.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.evaluateBuild' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.finiteTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullFromGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullRoundedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullHard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullRoundedMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Direct.FullTail : (ℕ → ℕ) → Prop :=
+fun S =>
+  ∃ c,
+    0 < c ∧
+      (∀ (n : ℕ) (a : Direct.Orbit.Seed n (S n) (n / c)),
+          Direct.Orbit.samples n (S n) (n / c) a ∈ Direct.yes (Direct.binaryAddress n) (S n)) ∧
+        ∀ {Q Γ : Type} [inst : Fintype Q] [inst : Fintype Γ] (M : Direct.Machine Q Γ) (A : ℕ),
+          ∃ C,
+            0 < C ∧
+              ∀ᶠ (n : ℕ) in Filter.atTop,
+                (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+                  {s | Direct.fast M (2 ^ n * S n / C) (Direct.Orbit.samples n (S n) (n / c) s)}.card * (2 ^ n) ^ A ≤
+                    Fintype.card (Direct.Orbit.Seed n (S n) (n / c))
+Direct.Orbit.cover {d v : ℕ} (hd : 0 < d) (wide : Direct.Orbit.stride d * 4 ^ d + 3 ≤ v) {e : ℕ} (he : e < v * d ^ 3) :
+  ∃ j i t, e = Direct.Orbit.base d i * 4 ^ t + Direct.Orbit.shift d j
+Direct.Orbit.evaluateBuild {N n d v : ℕ} {F : Type} [Field F] [Algebra Direct.Bit F] {B : Basis (Fin n) Direct.Bit F}
+  {s : Direct.Store N} {x : Fin N → F} {gen : F} [ExpChar F 2] (hg : ∀ (j : Fin n), B j = gen ^ ↑j) (hd : 0 < d)
+  (wide : Direct.Orbit.stride d * 4 ^ d + 3 ≤ v) (z : 0 ∈ s) (one : 1 ∈ s) (hx : Direct.Has B s x)
+  (a : Fin (v * d ^ 3) → F) : ∃ t, Direct.Build s (Direct.Orbit.cost n d v) t ∧ Direct.Has B t (Direct.evaluate a x)
+Direct.Orbit.finiteTail {n S d A g w : ℕ} {Q Γ : Type} [Fintype Q] [Fintype Γ] (h : Direct.Orbit.Ready n S d)
+  (rate : n ≤ w * d) (M : Direct.Machine Q Γ) (q : Fintype.card Q ≤ 2 ^ n) (hg : 0 < g) (alpha : Fintype.card Γ ≤ 2 ^ g)
+  (many : Direct.scale A ≤ Direct.Orbit.length n S d / (64 * g))
+  (sound : ∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) S) :
+  {s | Direct.fast M (2 ^ n * S / Direct.Orbit.den w g A) (Direct.Orbit.samples n S d s)}.card * (2 ^ n) ^ A ≤
+    Fintype.card (Direct.Orbit.Seed n S d)
+Direct.fullTail {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) : Direct.FullTail (Direct.dyadic μ)
+Direct.fullRoundedTail {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) : Direct.FullTail (Direct.threshold μ)
+Direct.fullMCSP {Q Γ : Type} [Fintype Q] [Fintype Γ] (M : Direct.Machine Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (2 ^ ⌊μ * ↑n⌋₊),
+            Direct.accepts M y ∧ ∀ (l : ℕ) (a : Direct.Path Q Γ), Direct.Run M y l a → 2 ^ n * 2 ^ ⌊μ * ↑n⌋₊ < C * l
+Direct.fullRoundedMCSP {Q Γ : Type} [Fintype Q] [Fintype Γ] (M : Direct.Machine Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)),
+            Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (Direct.threshold μ n)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (Direct.threshold μ n),
+            Direct.accepts M y ∧
+              ∀ (l : ℕ) (a : Direct.Path Q Γ), Direct.Run M y l a → 2 ^ n * Direct.threshold μ n < C * l
+'Direct.fullSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.FullTail.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+Direct.fullSource {S : ℕ → ℕ} {μ : ℝ} (hp : 0 < μ) (hu : μ < 1)
+  (bounds : ∀ (n : ℕ), (2 ^ μ) ^ n ≤ 2 * ↑(S n) ∧ ↑(S n) ≤ (2 ^ μ) ^ n) :
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        S n ≤ 8192 * (2 * c) ^ 3 * Direct.Orbit.length n (S n) (n / c) ∧
+          Direct.Orbit.length n (S n) (n / c) ≤ S n ∧
+            (∀ (a : Direct.Orbit.Seed n (S n) (n / c)),
+                Direct.Orbit.samples n (S n) (n / c) a ∈ Direct.yes (Direct.binaryAddress n) (S n)) ∧
+              Direct.Spread (Direct.Orbit.samples n (S n) (n / c))
+                (Direct.Few (2 ^ n.log2) (Direct.Orbit.length n (S n) (n / c)))
+                (Fintype.card (Direct.Orbit.Seed n (S n) (n / c)))
+Direct.FullTail.probability {S : ℕ → ℕ} (h : Direct.FullTail S) :
+  ∃ c,
+    0 < c ∧
+      (∀ (n : ℕ) (a : Direct.Orbit.Seed n (S n) (n / c)),
+          Direct.Orbit.samples n (S n) (n / c) a ∈ Direct.yes (Direct.binaryAddress n) (S n)) ∧
+        ∀ {Q Γ : Type} [inst : Fintype Q] [inst : Fintype Γ] (M : Direct.Machine Q Γ) (A : ℝ),
+          ∃ C,
+            0 < C ∧
+              ∀ᶠ (n : ℕ) in Filter.atTop,
+                (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+                  ↑{s | Direct.fast M (2 ^ n * S n / C) (Direct.Orbit.samples n (S n) (n / c) s)}.card /
+                      ↑(Fintype.card (Direct.Orbit.Seed n (S n) (n / c))) ≤
+                    (2 ^ n) ^ (-A)
+Audited 76 named declarations
+Full proof import check passed. No rank modules imported.
