@@ -53,11 +53,11 @@ def drain (M : Machine Q Γ) : Machine Q Γ where
   step q i old q' new adv dir := M.step q i old q' new adv dir ∨
     (M.final q ∧ q' = q ∧ new = old ∧ adv = true ∧ dir = none)
 
-theorem original (r : Run (drain M) x T a) : accepts M x := by
+theorem originalBy (r : Run (drain M) x T a) : fast M T x := by
   let t := Nat.find (show ∃ t, M.final (a.q t) from ⟨T,r.accept⟩)
   have le : t ≤ T := Nat.find_min' _ r.accept
   have fin : M.final (a.q t) := Nat.find_spec (show ∃ t, M.final (a.q t) from ⟨T,r.accept⟩)
-  refine ⟨t,a,r.start,r.zero,r.home,r.blank,?_,
+  refine ⟨t,le,a,r.start,r.zero,r.home,r.blank,?_,
     fun i hi => r.idle i (lt_of_lt_of_le hi le),fin⟩
   intro i hi
   obtain ⟨u,v,h,g,f⟩ := r.next i (lt_of_lt_of_le hi le)
@@ -65,6 +65,10 @@ theorem original (r : Run (drain M) x T a) : accepts M x := by
   rcases h with h|h
   · exact h
   · exact (Nat.find_min _ hi h.1).elim
+
+theorem original (r : Run (drain M) x T a) : accepts M x := by
+  obtain ⟨l,_,p⟩ := originalBy r
+  exact ⟨l,p⟩
 
 def extend (N t : ℕ) (a : Path Q Γ) : Path Q Γ where
   q i := a.q (min t i)
@@ -108,10 +112,10 @@ theorem padded (f : fast M L x) : ∃ a, Full (drain M) x (L+N) a := by
 
 variable [Fintype Γ] {m K : ℕ} [Fintype Q] [Fintype S] {A : Finset (Word N)} {X : S → Word N}
 
-theorem finiteTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
+theorem finiteBy (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
     (hm : 0 < m) (mw : m ≤ W) (cap : 2*k ≤ m*K)
     (run : ∀ s, fast M L (X s))
-    (sound : ∀ y, accepts M y → y ∈ A)
+    (sound : ∀ y, fast M (L+N) y → y ∈ A)
     (sp : Spread X (Few m K) D)
     (sparse : A.card * 2^loss (L+N) N b k W g d < 2^N) :
     Fintype.card S * 2^d ≤ D := by
@@ -119,7 +123,7 @@ theorem finiteTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
   choose off ho using fun s => offset hb (hp s).1
   have wid : Width Q Γ (L+N) N b W g := width
   apply codedTail (c := fun s => paint (L+N) N k (off s) (p s)) hp
-    (fun y a r => sound y (original r.1)) sp
+    (fun y a r => sound y (originalBy r.1)) sp
     (fun z s => (cost W g k (off s) (p s) z,serial k (off s) (X s) (p s) z))
     (fun z s h => touches _ hk (hp s) z hm mw cap h)
     (fun z _ => serial_bound wid z) (fun z s u e =>
@@ -134,9 +138,9 @@ theorem finiteTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
   exact le_of_eq (by congr 1; omega)
 
 -- The sample space here contains *all* seeds. Multiplicities are retained.
-theorem lowerTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
+theorem lowerBy (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
     (hm : 0 < m) (mw : m ≤ W) (cap : 2*k ≤ m*K)
-    (sound : ∀ y, accepts M y → y ∈ A)
+    (sound : ∀ y, fast M (L+N) y → y ∈ A)
     (sp : Spread X (Few m K) (Fintype.card S))
     (sparse : A.card * 2^loss (L+N) N b k W g d < 2^N) :
     #{s | fast M L (X s)} * 2^d ≤ Fintype.card S := by
@@ -149,9 +153,31 @@ theorem lowerTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
     apply card_le_card_of_injOn Subtype.val
     · exact fun s hs => mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hs).2⟩
     exact fun _ _ _ _ e => Subtype.ext e
-  have h := finiteTail width hb hk hm mw cap (fun s : ↥F => (mem_filter.mp s.property).2)
+  have h := finiteBy width hb hk hm mw cap (fun s : ↥F => (mem_filter.mp s.property).2)
     sound sub sparse
   rw [Fintype.card_coe] at h
   exact h
+omit [Fintype Γ] [Fintype Q] in
+theorem fast.accepts {x : Word N} (h : fast M L x) : accepts M x := by
+  obtain ⟨l,_,e⟩ := h
+  exact ⟨l,e⟩
+
+theorem finiteTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
+    (hm : 0 < m) (mw : m ≤ W) (cap : 2*k ≤ m*K)
+    (run : ∀ s, fast M L (X s))
+    (sound : ∀ y, accepts M y → y ∈ A)
+    (sp : Spread X (Few m K) D)
+    (sparse : A.card * 2^loss (L+N) N b k W g d < 2^N) :
+    Fintype.card S * 2^d ≤ D :=
+  finiteBy width hb hk hm mw cap run (fun y h => sound y h.accepts) sp sparse
+
+theorem lowerTail (width : Width Q Γ (L+N) N b W g) (hb : 0 < b) (hk : 0 < k)
+    (hm : 0 < m) (mw : m ≤ W) (cap : 2*k ≤ m*K)
+    (sound : ∀ y, accepts M y → y ∈ A)
+    (sp : Spread X (Few m K) (Fintype.card S))
+    (sparse : A.card * 2^loss (L+N) N b k W g d < 2^N) :
+    #{s | fast M L (X s)} * 2^d ≤ Fintype.card S :=
+  lowerBy width hb hk hm mw cap (fun y h => sound y h.accepts) sp sparse
+
 end
 end Direct

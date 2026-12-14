@@ -111,13 +111,13 @@ theorem segment (hd : 0 < d) (y : ℕ) :
   rw [← pow_add,mul_comm (z/d),Nat.div_add_mod]
   exact p
 
-theorem cover (hd : 0 < d) (wide : stride d * 4^d + 3 ≤ v)
+theorem coverBounded (hd : 0 < d) (wide : stride d * 4^d + 3 ≤ v)
     {e : ℕ} (he : e < v*d^3) :
     ∃ (j : Row v) (i : Fin (cols d)) (t : ℕ),
-      e = base d i * 4^t + shift d j := by
+      t < d ∧ e = base d i * 4^t + shift d j := by
   by_cases low : e < v
   · have c : 0 < cols d := by unfold cols; positivity
-    exact ⟨(3,⟨e,low⟩),⟨0,c⟩,0,by simp [base,shift,show (3 : Fin 4).val = 3 by decide]⟩
+    exact ⟨(3,⟨e,low⟩),⟨0,c⟩,0,hd,by simp [base,shift,show (3 : Fin 4).val = 3 by decide]⟩
   obtain ⟨i,t,ht,p⟩ := segment hd ((e-1)/3)
   let b := (e-1)%3
   have hb : b < 3 := Nat.mod_lt _ (by decide)
@@ -135,8 +135,16 @@ theorem cover (hd : 0 < d) (wide : stride d * 4^d + 3 ≤ v)
     apply Nat.lt_of_mul_lt_mul_left (a := stride d)
     rw [← hq,mul_comm _ v]
     exact (Nat.sub_le _ _).trans_lt (he.trans_le (Nat.mul_le_mul_left v (strideLow d).le))
-  refine ⟨(⟨b,by omega⟩,⟨q,bound⟩),i,t,?_⟩
+  refine ⟨(⟨b,by omega⟩,⟨q,bound⟩),i,t,ht,?_⟩
   simp only [shift,if_neg (show b ≠ 3 by omega)]
   omega
+
+theorem cover (hd : 0 < d) (wide : stride d * 4^d + 3 ≤ v)
+    {e : ℕ} (he : e < v*d^3) :
+    ∃ (j : Row v) (i : Fin (cols d)) (t : ℕ),
+      e = base d i * 4^t + shift d j := by
+  obtain ⟨j,i,t,_,p⟩ := coverBounded hd wide he
+  exact ⟨j,i,t,p⟩
+
 end Orbit
 end Direct

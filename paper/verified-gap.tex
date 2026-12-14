@@ -1,0 +1,621 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153955}
+\definecolor{sea}{HTML}{006859}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=ink,citecolor=sea,
+  pdftitle={Time lower bounds for Gap-MCSP with Hamming errors}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ink}One work tape and Gap-MCSP}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Research draft\enspace /\enspace 14 December 2026}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\mc}{\mathsf{MCSP}}
+\newcommand{\TT}{\mathrm{TT}}
+\newcommand{\cc}{\mathrm{CC}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\br}[1]{\left\lvert #1\right\rvert}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{sea}COMPUTATIONAL COMPLEXITY\quad / \quad REVIEW DRAFT \quad 0.5.0-rc1}
+\par\vspace{9pt}
+{\noindent\LARGE\bfseries\color{ink}Time lower bounds for Gap-MCSP\\[3pt]
+with Hamming errors\par}
+\vspace{6pt}
+\noindent{\large Dmitry Khanukov}\hfill 14 December 2026
+\par\noindent{\color{sea}\rule{\linewidth}{0.9pt}}
+\begin{abstract}
+Let $N=2^n$ and $S=2^{\lfloor\mu n\rfloor}$ for fixed $0<\mu<1$.
+A machine must accept truth tables computed by circuits of size at most
+$S$. It may also accept any table within Hamming distance $N/4$ of a
+circuit of size at most $\lfloor N/(64n)\rfloor$. Even with this freedom,
+a nondeterministic machine with a separate one-way input and one work
+tape needs $\Omega(NS)$ steps on every accepting branch of some YES input.
+The machine can have up to $N$ states and depend on the length.
+On a specified distribution the fraction with short accepting paths
+is inverse polynomial or smaller, even after a fixed translation.
+For exact recognition with the input initially on the only tape,
+a different argument gives $\Omega(NS\log N)$ with exponentially small
+exceptional mass. We give proofs and a Lean~4 formalization of both
+lower bounds. We make no claim of tightness on the full language.
+\end{abstract}
+
+\section{The promise and the main theorem}
+Write $Y_{n,t}$ for the truth tables of circuits of at most $t$ gates on
+$n$ variables. The address at position $i$ is its binary expansion,
+coordinate zero least significant. AND and OR have fan-in two, NOT has
+fan-in one, and constants, inputs, wires and fan-out are free.
+All logarithms without a base are binary. Put
+\[
+ B_t(r)=\{y:\exists x\in Y_{n,t},\ \mathrm{dist}_H(x,y)\le r\},
+ \qquad U=\lfloor N/(64n)\rfloor,\qquad R=\lfloor N/4\rfloor .
+\]
+Fix $0<\mu<1$. Throughout, either $S=2^{\lfloor\mu n\rfloor}$ or
+$S=\lfloor2^{\mu n}\rfloor$. For all sufficiently large $n$, $S\le U$.
+For any $0\le r\le R$, the promise has YES set $B_S(r)$ and NO set
+$\{0,1\}^N\setminus B_U(R)$. This uses the two size and two approximation
+parameters of Chen et al.~\cite[Definition 6 in the full version]{gap}.
+An accepting branch is required on each YES input and forbidden on each
+NO input. All other inputs are unrestricted.
+
+\topic{Stream model}
+One semi-infinite work tape starts blank. Its head starts at cell zero.
+A transition sees the state, the work symbol and the current bit on a
+separate read-only input, or EOF. It writes the current work cell,
+changes state, moves the head left, right or nowhere and independently
+stays on the input symbol or advances. A left move at zero stays there.
+The input starts at its first bit and EOF persists. The transition
+relation can be nondeterministic. There is no additional witness tape.
+Reaching a final state suffices, even before EOF. Write $T_M^+(y)$ for
+the shortest such time, with value infinity if no branch accepts.
+
+\begin{theorem}[Stream bound]\label{thm:main}
+Fix an integer $c>2/\mu$. There are distributions $X_n$ on $Y_{n,S}$,
+specified in Section~\ref{sec:source}, with the following property.
+For each integer $g\ge1$ and real $A>0$, there is an integer $C>0$
+such that, for every sufficiently large $n$, every machine $M$ with
+at most $N$ states and at most $2^g$ work symbols satisfies
+\[
+ \{y:T_M^+(y)\le L+N\}\subseteq B_U(R)
+ \quad\Longrightarrow\quad
+ \Pr[T_M^+(X_n\oplus e)\le L]\le N^{-A}
+ \quad\text{for each mask }e,
+\]
+where $L=\lfloor NS/C\rfloor$ and $\oplus$ flips the indicated positions.
+\end{theorem}
+The transition relation can depend on $n$. The mask may depend on $M$
+and $n$, but is fixed before drawing the sample. Probabilities refer
+to uniform seeds, counting repetitions. There is no random choice by
+the machine in this statement.
+
+\begin{corollary}\label{cor:hard}
+If $M$ solves the promise, then for each $e$ of weight at most $r$
+there is an $x\in Y_{n,S}$ such that $M$ accepts $x\oplus e$ and
+every accepting branch takes more than $NS/C$ steps. The constant and
+the minimum length are uniform in $M,r,e$ for fixed $g,\mu,c$.
+\end{corollary}
+\begin{proof}
+Use $A=1$. Every translated sample is YES and soundness gives the
+antecedent. Since $N^{-1}<1$, at least one seed is outside the fast set.
+Taking $r=0$ and the empty mask also gives the bound for exact MCSP,
+as $Y_{n,S}\subseteq B_U(R)$.
+\end{proof}
+
+\section{Why this much error is possible}\label{sec:volume}
+Call a set $B$ of $N$-bit strings thin with parameter $u\ge1$ if
+$|B|^u 2^N\le2^{uN}$. The proof of Theorem~\ref{thm:main} works with
+any such $B$ replacing $B_U(R)$, allowing $C$ to depend on $u$.
+The point is that a fast computation can supply many pieces of
+other accepting computations. The set containing all the resulting
+words must have room for their product.
+
+\begin{lemma}\label{lem:ball}
+For sufficiently large $n$, $B_U(R)$ is thin with $u=16$.
+In particular there are NO inputs.
+\end{lemma}
+\begin{proof}
+At most $n+t+2$ wires are available. Allow padding at each gate and
+then one output choice. For $t\ge1$ and $n+t+2\le 2^n$ this gives
+\[
+ |Y_{n,t}|\le (1+3(n+t+2)^2)^t(n+t+2)\le 2^{6nt}.
+\]
+Indeed the first base is at most $4\cdot 2^{2n}\le 2^{4n}$. Let $D$
+be the number of masks of weight at most $R$. A weighted count gives
+\[
+ D4^{N-R}\le\sum_{e\subseteq [N]}4^{N-|e|}=5^N .
+\]
+As $5^6\le 2^{14}$ and $12(N-R)\ge9N$, we get $D^6\le2^{5N}$.
+Use $t=U$ and bound the union of balls by $|Y_{n,U}|D$. Then
+$|B_U(R)|^{96}\le 2^{9N+80N}\le 2^{90N}$. Taking sixth roots gives
+the required bound, strictly below the full volume. The zero table
+is YES. Circuit padding and monotonicity of the radius ensure disjointness.
+\end{proof}
+
+\section{Independent blocks from small circuits}\label{sec:source}
+Set $m=2^{\lfloor\log n\rfloor}$, $d=\lfloor n/c\rfloor$,
+$v=\lfloor S/(4096n^3)\rfloor$ and $k=vd^3$. We work at lengths
+with $1\le d\le n$, $64nS\le N$ and the lower bound on $v$ below.
+Partition the table into consecutive aligned blocks of $m$ bits.
+Take a power basis $1,\alpha,\ldots,\alpha^{n-1}$ of $\F_{2^n}$ over
+$\F_2$, for instance from a generator of the multiplicative group.
+The binary digits of the block number, extended by zeros, are the
+coordinates of a field element $x$. Choose $k$ independent uniform
+field elements $a_0,\ldots,a_{k-1}$. The block is the first $m$
+coordinates of $P_a(x)=\sum_{e<k}a_e x^e$.
+
+For any $j\le k$ distinct blocks the evaluation map to $j$ field
+elements is a surjective linear map by interpolation at distinct
+points. Its fibers have equal cardinality. Projecting to the first
+$m$ coordinates keeps each block uniform and the blocks independent.
+In particular, for $J$ touching at most $k$ blocks, the probability
+of any one assignment to $J$ is $2^{-|J|}$. Flipping a fixed mask
+just permutes the assignments. We next verify the gate budget for
+each seed. Fixing the seed before designing the wiring is essential.
+
+\topic{Field operations}
+A binary sum costs four gates using
+$(a\lor b)\land\neg(a\land b)$. A field sum costs at most $4n$.
+A product uses $n^2$ AND gates for coordinate products and at most
+$4n^2$ gates to sum them by degree. Each output coordinate is a
+fixed parity of at most $2n$ degree sums by expansion in the power
+basis, costing at most $8n^2$ gates over all coordinates. This gives
+$13n^2$ in total. The block number is read directly from the high
+address wires. The low $\log m$ wires select the desired coordinate.
+\subsection{A cover by powers of four}\label{sec:orbit}
+Let $1\le d\le n$ and define
+\[
+ r_0=\lfloor\log_3(d^3)\rfloor,\qquad M_0=3^{r_0+1},
+ \qquad d^3<M_0\le3d^3 .
+\]
+Assume $v\ge M_0 4^d+3$ and put $k=vd^3$. There are $4d^2$ column
+exponents and $4v$ row exponents, allowing repetitions,
+\[
+ u_0=0,\quad u_{i+1}=4^{id}\bmod M_0,\qquad
+ b_{s,q}=
+ \begin{cases}
+ M_0q+s & (s=0,1,2),\\
+ q & (s=3),
+ \end{cases}
+ \quad 0\le q<v .
+\]
+\begin{lemma}[Integer exponent cover]\label{lem:cover}
+Every $0\le e<k$ can be written
+$e=u_i4^t+b_{s,q}$ with $0\le i<4d^2$ and $0\le t<d$.
+\end{lemma}
+\begin{proof}
+First, $4^z$ for $0\le z<3^r$ runs through the residues congruent
+to $1$ modulo $3$ in $\mathbb Z/3^{r+1}\mathbb Z$. Indeed
+$4^{3^r}=1+3^{r+1}(1+3a_r)$ for some nonnegative integer $a_r$,
+by cubing from $a_0=0$. Thus advancing $z$ by $3^r$ adds $3^{r+1}$
+modulo $3^{r+2}$, since $4^z\equiv1\bmod 3$. The three lifts of each
+residue are reached by advancing zero, one or two times. This proves
+the assertion by induction starting at $r=0$.
+
+For $e<v$ use $i=t=0$ and $(s,q)=(3,e)$. Otherwise put
+$s=(e-1)\bmod3$. Choose $z<3^{r_0}$ with $4^z\equiv e-s\bmod M_0$
+and write $z=ad+t$ with $t<d$. Then $a<d^2$, and
+$u_{a+1}4^t+s$ is congruent to $e$ modulo $M_0$ and is smaller than
+$v\le e$. The difference is $M_0 q$ for $0\le q<v$ since $e<vd^3$.
+This gives an equality of integers, so the identity of monomials
+also holds at $x=0$.
+\end{proof}
+
+\subsection{Compiling the polynomial}
+Fix one representation $(i(e),t(e),j(e))$ per exponent, with $j=(s,q)$
+a row. Put $U_i=x^{u_i}$. For every choice of coefficients $a$,
+\[
+ L_j(U)=\sum_{e:\,j(e)=j}a_e U_{i(e)}^{4^{t(e)}},\qquad
+ P_a(x)=\sum_j L_j(U)\, x^{b_j}.
+\]
+Each $L_j$ is binary linear because the $4^t$ power is the $2t$-fold
+Frobenius map. In particular, its coefficients can be incorporated into
+the wiring of a fixed binary matrix with $4d^2 n$ inputs and $4vn$
+outputs. We never allocate a separate powering circuit for each $e$.
+For example, $d=2$ gives $M_0=9$. For $v=147$ and $e=157$ we can
+choose $s=0$, $z=1$, $u_1=1$, $t=1$ and $q=17$. The corresponding
+term contributes $a_{157}U_1^4$ to the row multiplied by $x^{153}$.
+
+Build $x^p$ and $(x^{M_0})^p$ through $p=v$, which includes all
+the required inputs and offsets. Group the matrix inputs by coordinate
+and then into groups of $d$ columns. For each of the $4dn$ groups
+build all $2^d$ parities, each at cost at most $4d$. An output takes
+one parity from each group and adds them. A row uses at most two
+field products, one for its shift and one for the weighted value,
+and one field addition. Multiplex the coordinate selected by the low
+address bits by forming an equality test for each index, gating the
+corresponding coordinate and taking the parity of the gated outputs.
+The exact budget in the formal proof is
+\begin{align*}
+ &26vn^2+(4dn)2^d(4d)+(4vn)(4\cdot4dn)\\
+ &\qquad+4v(26n^2+4n)+m(2\log m+1)+4m
+ \ \le\ 4096n^3v.
+\end{align*}
+Here $2^d\le v$, $d,m\le n$ and $\log m\le n$. The argument counts
+all Boolean gates for each fixed seed, including the final selection.
+
+\topic{Parameters}
+Choose an integer $c>2/\mu$, $d=\lfloor n/c\rfloor$ and
+$v=\lfloor S/(4096n^3)\rfloor$. For either threshold,
+$24576\,n^6 4^d\le S$ eventually, since $2/c<\mu$. This implies
+$v\ge M_0 4^d+3$. Also $n\le 2cd$ eventually and the floor in $v$
+loses at most a factor of two. Consequently
+\[
+ S\le 8192(2c)^3 k,\qquad k\le S,\qquad 4096n^3v\le S.
+\]
+Thus every seed fits the circuit budget with $k=\Theta_\mu(S)$
+independent blocks. At lengths outside the stated window, take
+the constant zero table. Neither the machine nor the desired tail
+exponent enters the sampler.
+
+\section{The stream argument}\label{sec:stream}
+\begin{theorem}[Density transfer]\label{thm:density}
+For fixed $g,u\ge1$ and integer $A\ge0$, the conclusion of
+Theorem~\ref{thm:main} holds with any thin set $B$ of parameter $u$
+in place of $B_U(R)$. The constant and minimum length can be chosen
+before $B$, the machine and the mask.
+\end{theorem}
+\begin{proof}
+We give the details for a bit stream, including steps that inspect a bit
+without consuming it. Fix a mask and apply the block law of
+Section~\ref{sec:source} to the translated source. Let $D$ be the
+total number of seeds.
+
+\topic{Widths and times}
+Use the following integers
+\begin{align*}
+ W&=3n,& P&=4096u(A+1),& h&=\lfloor k/(64gu)\rfloor,\\
+ b&=nh,& \ell&=16bgu,& C&=8192(2c)^3(128gu)P .
+\end{align*}
+Write $L=\lfloor NS/C\rfloor$, $T=L+N$, $U_0=\lfloor T/b\rfloor$,
+$V_0=\lfloor N/\ell\rfloor$. Eventually $h\ge P$ and
+$64nh\le N$. As $k\le128gu h$ we have $LP\le Nh$. The inequality
+$n<2m$ gives $2\ell\le mk$. Since $L\le N^2$ we have $T+1\le2^W$.
+
+\topic{Traces}
+Choose one accepting run of length at most $L$ per fast seed.
+Allow auxiliary transitions from a final state that preserve the
+state, head and tape and advance the cursor up to EOF. This pads
+each chosen run to exactly $T$ steps, consuming the entire input.
+Conversely, truncating any accepting run of this enlarged machine
+at its first final state gives an original accepting run. In
+particular, any word obtained by combining padded runs of length $T$
+into a padded accepting run of that length lies in $B$.
+
+For one such trace give cell $i\in[0,T]$ strip number
+$\lfloor(i+o)/b\rfloor$, with $0\le o<b$. No other cell is visited.
+A move between neighbors crosses a strip boundary for exactly one
+offset. Summing over transitions and averaging gives an offset with
+at most $U_0$ crossings, chosen separately for each trace.
+For each strip count the bits already consumed by transitions starting
+there. Its epoch number is the floor of this count divided by $\ell$.
+At each time label every cell by its strip and current epoch. Call this
+pair a color. The active color is the one under the work head.
+
+For color $z$ let $J_z$ consist of the bit positions consumed when $z$
+was active. This partitions all $N$ bits and $j_z=|J_z|\le\ell$.
+Write $p_z$ for the number of changes in the indicator of activity
+of $z$ between times $t$ and $t+1$, and $q_z$ for changes of its strip's
+membership in epoch $z$ (the epoch component of the pair).
+At most $V_0$ epoch increments occur, since their counts use disjoint
+groups of $\ell$ consumed bits. A change of active color requires a
+strip crossing or an epoch increment. Hence
+\[
+ \sum_z p_z\le2(U_0+V_0),\qquad \sum_z q_z\le 2V_0 .
+\]
+
+\topic{One record per color}
+For a specified color store the offset and both list lengths. At every
+activity change store $t$ and the state, work head, cursor and input
+symbol \emph{at time $t+1$}, including EOF as a possible symbol.
+At every epoch membership change store $t$ and the contents of the
+strip at $t+1$ in $b$ slots, padding as needed. All numerical fields,
+states and input symbols fit in $W$ bits each. Thus the record has
+length at most
+\[
+             l_z=3W+5Wp_z+(W+bg)q_z .
+\]
+For any specified length $l_z$ there are at most $2^{l_z}$ records.
+The offset fixes initial memberships, and the changes determine both
+membership histories. The two lists refer to different events, which
+can occur on the same step.
+
+\topic{Recombination}
+Take a central trace. For each color choose any donor trace agreeing
+with its record there. The central trace itself is always available.
+For this color, the donor has the same $J_z$. Indeed, at the endpoints
+of every maximal interval of activity its cursor agrees with the
+central cursor by the change records, or by the fixed initial and
+final cursors. The positions consumed during the interval form the
+half-open interval between these two cursor values. Consumption
+times inside it can differ.
+
+Paste the donor bits on the respective $J_z$. At each time take
+the state, head and cursor of the donor of the central active color,
+and each cell from the donor of that cell's central color. The head
+in the resulting configuration is over a cell of the required color
+because both cell membership and activity agree. After an activity
+change the departing and arriving donors agree on all four public
+fields, through the central record. For any cell changing color its
+two donors agree on the new contents by the snapshots. Otherwise
+the cell keeps the same donor. In particular a written symbol on a
+departing move is correctly transferred.
+
+To check the input symbol, use backwards induction. At time $T$
+every donor sees EOF. When the current donor consumes a bit the
+position belongs to its $J_z$ and that donor supplied it. When the
+cursor stays put, the next time gives the required symbol by induction,
+using agreement on cursor and symbol across any activity change.
+Thus the transition of the active donor is legal, including the
+no-write requirement on other cells. The initial tape is blank and
+the final state accepts. If $V_z$ denotes all donor projections on
+$J_z$, different tuples give distinct words. Consequently
+\[
+                         \prod_z |V_z|\le |B| .                 \tag{1}
+\]
+
+\topic{Paying for partially touched blocks}
+For an aligned block meeting $J_z$ but missing one of its positions,
+two consecutive positions inside that block have different membership.
+Between their consumption steps there is a change of activity for $z$,
+with the cursor at the second position. Different such blocks require
+different changes. Allowing also a possible final incomplete block gives, for
+the set $I_z$ of blocks touched,
+\[
+       m|I_z|\le j_z+m(p_z+1)\le j_z+l_z.
+\]
+If $l_z<j_z$, this is at most $2\ell\le mk$. In this case the
+unconditional probability of any one projection to this particular
+$J_z$ is at most $2^{-j_z}$. For $l_z\ge j_z$ we will only need the
+central donor. This dichotomy avoids assuming independence for
+arbitrary projections chosen from the trace.
+
+\topic{Selecting one trace}
+Put $w=3W+An$. For a fixed color and a fixed length $l<N$, call a
+record rare if fewer than $D2^{-l-w}$ fast seeds have it. The union
+of the rare classes at that color and length contains at most
+$D2^{-w}$ seeds. There are at most $(T+1)(N+1)$ colors and $N$
+lengths to consider. Their product is at most $2^{3W}$. If there
+are more than $DN^{-A}$ fast seeds, take as center a fast seed in
+none of these rare classes.
+
+Whenever $l_z<j_z$, the class contains at least $D2^{-l_z-w}$ seeds
+and each projection accounts for at most $D2^{-j_z}$. Hence
+$|V_z|\ge2^{j_z-l_z-w}$. This also holds when $l_z\ge j_z$ by
+nonemptiness. Charge $l_z+w$ only when $j_z>0$, using $|V_z|=1$
+for an empty projection. Every nonempty part except possibly the
+initial active color needs an activity change. Summing the charges gives
+at most
+\[
+ F=(6W+An)+(11W+An)2(U_0+V_0)+(W+bg)2V_0.
+\]
+By (1), $2^N\le |B|2^F$. But $Pn\le N$, $PnU_0\le2N$ by $LP\le Nh$
+and $P\le h$, and $PnV_0\le N$ by the choice of $\ell$. Also
+$16bguV_0\le N$. Inserting these estimates gives
+\[
+ \frac{uF}{N}\le
+ \frac{18+A+6(33+A)+6}{4096(A+1)}+\frac18<1.
+\]
+Thinness now gives $|B|2^F<2^N$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose an integer strictly larger than the real tail exponent $A$.
+Apply Theorem~\ref{thm:density} with that integer and Lemma~\ref{lem:ball}
+with $u=16$. All source parameters were fixed independently of the
+machine, the mask and the tail exponent.
+\end{proof}
+
+\section{A tape initially holding the input}\label{sec:loaded}
+
+Change the initial configuration. Now the $N$ truth-table bits occupy cells
+$0,\ldots,N-1$ of the only tape, the remaining cells are blank, and the
+single head starts at zero. There is no input cursor. The machine may
+overwrite the bits. The lower bound permits any fixed map from the two
+bits and blank to tape symbols. We require a finite state set. The proof never counts the tape symbols.
+
+For this section, reset the notation for lengths and constants. Using
+Section~\ref{sec:source}, put
+$m=2^{\lfloor\log n\rfloor}$, $k=vd^3$, $L=mk$ and
+$B=2\cdot8192(2c)^3$. Then $nS\le BL$ and $L\le nS$ eventually.
+The sampler uses the coordinate vector of the block number as its
+evaluation point and returns the first $m$ coordinates of the value.
+We fix a power basis at each eligible length.
+
+\begin{theorem}[Loaded input]\label{thm:loaded}
+Fix $0<\mu<1$ and an integer $c>2/\mu$. For either threshold, each
+fixed nondeterministic machine in this model admits $C>0$ such that
+for all sufficiently large $n$ at which it accepts only words in $Y_{n,S}$,
+\[
+ \Pr[T_M^+(X_n)\le NnS/C]\ \le\ 2^{-\lceil L/2\rceil}
+ \ \le\ 2^{-nS/(2B)} .
+\]
+For exact recognition, some YES word has every accepting branch
+longer than $NnS/C$.
+\end{theorem}
+
+\begin{proof}
+Let $b=96B$, choose a positive integer $g$ with
+$\#Q+1\le2^g$ for the state set $Q$, and put
+\[
+ D=m\left\lfloor\frac{N}{4bm}\right\rfloor,\qquad
+ H=\left\lfloor\frac{L}{16bg}\right\rfloor,\qquad R=\lfloor L/8\rfloor .
+\]
+Eventually $4bL\le N$ and $16bgn\le L$, so $D\ge L$, $H\ge n$,
+$N\le 8bD$ and $L\le32bgH$. The relevant time horizon
+$\lfloor NL/(256b^2g)\rfloor$ is at most $DH$.
+The description bound gives $\log|Y_{n,S}|\le 6nS\le bR$ since $L\le16R$ eventually.
+
+\topic{Choosing cuts}
+For $0\le j<b$ take a core of $L$ consecutive bits starting at $4jD$.
+It consists of $k$ aligned blocks. An edge with index $i$ separates
+cells $i-1$ and $i$. Among the $D$ edges with indices in
+$[4jD+D,4jD+2D)$ choose one crossed at most $H$ times on a fast
+accepting run. Such an edge exists because each transition crosses
+at most one edge. Keep the position and the sequence of states
+immediately after the crossings, padded to length $H$ with a fresh
+symbol. The number of records is at most
+\[
+  (N(\#Q+1)^H)^b\le 2^{b(n+gH)}\le 2^R.
+\]
+The final cut after the last core simplifies the bookkeeping.
+
+\topic{Combining computations}
+At one common cut take the left history of one donor and the right
+history of another with the same crossing list. The initial head is
+on the left. The departing transition writes only on its own side.
+Crossing directions alternate, so the list determines the arriving
+cell and state. The next visit on the new side sees exactly the tape
+left by its previous visit. The side of the final visit is determined
+by parity, including an empty list. The hybrid accepts. Its lists at
+the other edges inside each retained side agree with that side's donor.
+Repeating this operation allows one independent choice of donor per
+core. The resulting branch need not respect the horizon.
+
+\topic{Counting}
+A record class of probability $p$ has at least $p2^L$ projections on
+each core, since every individual core is uniform. Hence splicing
+gives at least $(p2^L)^b$ distinct accepted words. Soundness implies
+$p\le 2^{R-L}$. Summing over the records bounds the fast mass by
+$2^{2R-L}\le 2^{-\lceil L/2\rceil}$. This argument permits overlapping
+record classes and uses no joint independence across cores. Take
+$C=B\cdot256b^2g$. Exactness supplies an accepting branch on a seed
+outside the fast set.
+\end{proof}
+
+With a separate stream, two identical crossing lists can occur at
+different input cursor positions. The preceding splice would then
+supply the wrong symbols to subsequent visits. Thus this proof of the extra factor $n$ uses the loaded convention.
+
+\begin{corollary}[Common hard input]\label{cor:common}
+Fix one stream machine and one loaded machine, each recognizing exact
+MCSP for the same threshold. At every sufficiently large length one
+and the same source table requires more than $NS/C$ steps on every
+accepting stream branch and more than $NnS/K$ on every accepting
+loaded branch, for positive constants $C,K$.
+\end{corollary}
+\begin{proof}
+The stream state count is eventually at most $N$. With the empty mask
+and $A=1$, the fast fraction is at most $1/4$ for large lengths.
+Theorem~\ref{thm:loaded} bounds the second fraction on the same seed
+space by $1/2$ or less. Their union misses a seed. Its table is YES
+and hence both machines accept it.
+\end{proof}
+
+\section{Relation to earlier results and verification}
+\topic{Models and exponents}
+Maass~\cite{maass} uses tape geometry and crossing records in one-way
+input models, including nondeterminism. Work of Viola~\cite{viola}
+and of Cheraghchi, Hirahara, Myrisiotis and Yoshida~\cite{chmy}
+studies randomized computation. In particular,
+\href{https://eccc.weizmann.ac.il/report/2020/103/revision/1/download/}{Theorem 15 of ECCC TR20-103, revision 1}
+excludes two-sided randomized one-tape time $N^{2(\mu'-o(1))}$ for
+exact MCSP with $1/2<\mu'<\mu<1$, even allowing certain short oracle
+queries. Here $2\mu'<1+\mu$. Our use of soundness forbids any fast
+accepting branch on the NO side, a condition two-sided error need
+not satisfy. A lower bound of exponent $1+\mu$ for varying fixed
+$\mu$ gives no fixed exponent improvement as $\mu$ tends to zero.
+We draw no separation of general complexity classes.
+
+A November 2026 announcement~\cite{quant} reports the exponent
+$1+\mu$ for nondeterministic exact MCSP with the input initially
+on the tape. We have not verified its proof or located a primary
+source for the accompanying claim about prior results for $\mu>1/2$.
+A stream machine can first copy the input and return its work head
+in linear time. Thus the stream bound also implies the loaded
+exponent for fixed machines. The direct loaded proof adds a logarithm
+to the rate displayed in that announcement. We make no claim of
+priority for this exponent.
+
+\topic{Construction and provenance}
+Polynomial evaluation for independent symbols appears, for example,
+in Cheraghchi et al.~\cite[Lemma 18 in the author manuscript]{local}.
+Frobenius methods for reducing evaluation cost have a long history
+including Elia et al.~\cite{ers}. Here the seed determines the circuit
+wiring and the integer exponent cover yields a large linear map with
+a shared table of parities. The project previously used adaptive
+splicing~\cite{prior}. Its subsequent draft~\cite{draft} already
+contains the source and both exact lower bounds. The additions here
+are a density statement with a finite acceptance deadline, the
+application to Hamming neighborhoods with length-dependent stream
+machines, and the joint witness. Translation of the source and the
+joint witness are elementary consequences once the relevant bounds
+hold. The source-specific upper bound discussed in that draft has
+a separate, incomplete machine formalization and is not claimed here.
+
+\topic{Proof map}
+The \href{https://github.com/khanukov/mcsp-density/tree/verified-gap-review}{review repository}
+contains Lean 4.19.0 files in the namespace \texttt{Direct}. The table
+gives entry points for comparing the mathematics to the declarations.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration or declarations\\
+\midrule
+Circuit semantics & \texttt{yes\_iff}, \texttt{Gap.mem\_close}\\
+Theorem~\ref{thm:main} & \texttt{Gap.both}, \texttt{Gap.Result.probability}\\
+Corollary~\ref{cor:hard} & \texttt{Gap.hardest}\\
+Lemma~\ref{lem:ball} & \texttt{Gap.sparse}, \texttt{Gap.nontrivial}\\
+Lemma~\ref{lem:cover} and source & \texttt{Orbit.coverBounded}, \texttt{Orbit.source}\\
+Theorem~\ref{thm:density} & \texttt{Gap.density}, \texttt{Gap.finite}, \texttt{lowerBy}\\
+Theorem~\ref{thm:loaded} & \texttt{Loaded.fromGrowth}, \texttt{Loaded.probability}\\
+Corollary~\ref{cor:common} & \texttt{Gap.simultaneous}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The combined statement \texttt{Gap.publication} gives the two lower
+bounds for both roundings with just the numerical hypotheses on $\mu,c$.
+The growth bracketing facts \texttt{bracket} and \texttt{roundedBracket}
+instantiate general statements for the two choices of $S$.
+Verification checks the formal statements. Model identification,
+literature comparisons and attribution require human review.
+
+\topic{Disclosure}
+This research draft used extensive AI assistance in developing the
+arguments, writing Lean proofs, checking sources and preparing the text.
+Author review and independent mathematical assessment are pending.
+
+\begin{thebibliography}{10}\small
+\bibitem{gap} L. Chen, S. Hirahara, I. C. Oliveira, J. Pich,
+N. Rajgopal and R. Santhanam.
+Beyond natural proofs: hardness magnification and locality.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.70}{ITCS 2020}.
+\href{https://www.dcs.warwick.ac.uk/~igorcarb/documents/papers/CHOPRS20.pdf}{Full version}.
+\bibitem{chmy} M. Cheraghchi, S. Hirahara, D. Myrisiotis and Y. Yoshida.
+One-tape Turing machine and branching program lower bounds for MCSP.
+\emph{STACS} 2021, 23:1--23:19.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2021.23}{Conference paper}.
+\href{https://eccc.weizmann.ac.il/report/2020/103/}{ECCC TR20-103}.
+\href{https://doi.org/10.1007/s00224-022-10113-9}{Theory of Computing Systems 68, 868--899 (2024)}.
+\bibitem{local} M. Cheraghchi, V. Kabanets, Z. Lu and D. Myrisiotis.
+\emph{Circuit lower bounds for MCSP from local
+pseudorandom generators}. \href{https://www.cs.sfu.ca/~kabanets/papers/MCSP_lower_bounds.pdf}{Author manuscript}, February 2020, Section 4.1, Lemma~18.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2019.39}{ICALP 2019 version}.
+\bibitem{ers} M. Elia, J. Rosenthal and D. Schipani.
+Polynomial evaluation over finite fields: new algorithms and complexity bounds.
+\href{https://arxiv.org/abs/1102.4772}{arXiv:1102.4772}, 2011.
+\bibitem{prior} D. Khanukov, research project.
+\href{https://github.com/khanukov/mcsp-adaptive-splicing/tree/201acedf3e08d93886e1c2b9c8bdd6131a213bef}{Adaptive splicing and one-work-tape time lower bounds for MCSP}.
+Lean source, revision \texttt{201acedf3e08}, December 2026.
+\bibitem{draft} D. Khanukov, research project.
+\href{https://github.com/khanukov/mcsp-density/tree/e1fd453ee3f131be3451292249caa55a63457815}{Block independence and time lower bounds for small-threshold MCSP}.
+Draft 0.4.0, revision \texttt{e1fd453ee3f1}, December 2026.
+\bibitem{maass} W. Maass. Combinatorial lower bound arguments for
+deterministic and nondeterministic Turing machines.
+\emph{Transactions of the AMS} 292, 675--693, 1985.
+\href{https://igi-web.tugraz.at/PDF/25.pdf}{Author copy}.
+\bibitem{quant} Quantavane. \href{https://quantavane.com/results/new/one-tape-mcsp-lower-bound/}{A crossing-sequence lower bound for MCSP on one-tape machines}.
+Theorem A dated 21 November 2026, update 12 December 2026.
+Public announcement accessed 14 December 2026.
+\bibitem{viola} E. Viola. Pseudorandom bits and lower bounds for randomized
+Turing machines. \emph{Theory of Computing} 18(10), 2022.
+\href{https://doi.org/10.4086/toc.2022.v018a010}{DOI}.
+\end{thebibliography}
+\end{document}

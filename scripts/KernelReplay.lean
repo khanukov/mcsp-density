@@ -19,9 +19,9 @@ def main (args : List String) : IO Unit := do
           m := m.insert ci.name ci
   IO.println s!"Replaying {m.size} safe constants in {modules} project modules, {omitted} excluded"
   let checked ← Environment.replay m base
-  for n in [`Direct.Loaded.mcsp, `Direct.Loaded.roundedMCSP, `Direct.Loaded.probability,
-      `Direct.Checker.both, `Direct.Checker.exactCertificates, `Direct.Checker.roundTrip,
-      `Direct.Checker.counterMachine, `Direct.fullMCSP, `Direct.fullRoundedMCSP] do
+  for n in [`Direct.Gap.publication, `Direct.Orbit.coverBounded, `Direct.Loaded.mcsp, `Direct.Loaded.roundedMCSP, `Direct.Loaded.probability,
+      `Direct.Gap.density, `Direct.Gap.both, `Direct.Gap.hardest, `Direct.Gap.Result.probability,
+      `Direct.Gap.simultaneous, `Direct.fullMCSP, `Direct.fullRoundedMCSP] do
     unless m.contains n && checked.contains n && !base.contains n do
       throw <| IO.userError s!"missing {n}"
   IO.println "Kernel replay passed"

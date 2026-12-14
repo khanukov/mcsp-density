@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 lean --version
-if grep -nE '\b(sorry|admit|axiom|native_decide|unsafe|sorryAx|implemented_by)\b' MCSP.lean MCSP/*.lean MCSP/Direct/*.lean; then
+if grep -nE '\b(sorry|admit|axiom|native_decide|unsafe|sorryAx|implemented_by)\b' MCSP.lean MCSP/Direct/*.lean Audit.lean; then
   echo 'Prohibited proof shortcut' >&2
   exit 1
 fi
@@ -14,18 +14,10 @@ python3 - "$auditlog" <<'PY'
 import pathlib, re, sys
 out = pathlib.Path(sys.argv[1]).read_text()
 want = re.findall(r"^#print axioms (\S+)", pathlib.Path("Audit.lean").read_text(), re.M)
-for required in ("Direct.mcsp", "Direct.distributional", "Direct.recursiveTail",
-                 "Direct.recursiveMCSP", "Direct.iteratedMCSP", "Direct.iteratedTail",
-                 "Direct.strongMCSP", "Direct.penalty_unbounded",
-                 "Direct.fullTail", "Direct.fullRoundedTail", "Direct.fullMCSP",
-                 "Direct.fullRoundedMCSP", "Direct.Orbit.evaluateBuild",
-                 "Direct.FullTail.probability", "Direct.fullSource",
-                 "Direct.Loaded.paste", "Direct.Loaded.assemble", "Direct.Loaded.tail",
-                 "Direct.Loaded.roundedTail", "Direct.Loaded.probability", "Direct.Loaded.mcsp",
-                 "Direct.Loaded.roundedMCSP", "Direct.Checker.sound", "Direct.Checker.complete",
-                 "Direct.Checker.both", "Direct.Checker.exactCertificates", "Direct.Checker.roundTrip",
-                 "Direct.Checker.Segment.stream", "Direct.Checker.forced",
-                 "Direct.Checker.counterMachine", "Direct.Checker.counterBudget"):
+for required in ("Direct.Gap.publication", "Direct.Orbit.coverBounded", "Direct.yes_iff", "Direct.Orbit.source", "Direct.Orbit.evaluateBuild",
+                 "Direct.Gap.both", "Direct.Gap.Result.probability", "Direct.Gap.hardest",
+                 "Direct.Gap.density", "Direct.Gap.simultaneous", "Direct.Loaded.mcsp",
+                 "Direct.Loaded.probability", "Direct.Loaded.roundedMCSP"):
     if required not in want:
         sys.exit(f"Expected audit entry missing for {required}")
 for name in want:
@@ -39,7 +31,7 @@ for name in want:
 print(f"Audited {len(want)} named declarations")
 # Also check the imports, since an explicit mathematical premise is invisible
 # to a primitive axiom count. The public types are printed above.
-pending = ["MCSP.Direct.Comparison"]
+pending = ["MCSP.Direct.Publication", "MCSP.Direct.CircuitInterface"]
 seen = set()
 while pending:
     module = pending.pop()
@@ -50,6 +42,9 @@ while pending:
     pending.extend(re.findall(r"^import (MCSP[.][A-Za-z0-9_.]+)", src, re.M))
 rank_modules = {"MCSP.Direct." + m for m in
                 ("Rank", "Bridge", "Strong", "Interpolate", "Recursion")}
+on_disk = {"MCSP.Direct." + p.stem for p in pathlib.Path("MCSP/Direct").glob("*.lean")}
+if on_disk != seen:
+    sys.exit(f"Import closure mismatch {on_disk ^ seen}")
 if seen & rank_modules or "MCSP.Direct.Full" not in seen:
     sys.exit(f"Unexpected import graph for the full proof: {sorted(seen)}")
 print("Full proof import check passed. No rank modules imported.")

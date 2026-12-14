@@ -1,6 +1,4 @@
 import MCSP.Direct.LoadedFull
-import MCSP.Direct.Rational
-import MCSP.Direct.Counter
 
 namespace Direct.Loaded
 open Filter Finset

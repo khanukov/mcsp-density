@@ -1,5 +1,5 @@
 import MCSP.Direct.OrbitCircuit
-import MCSP.Direct.Theorem
+import MCSP.Direct.Limits
 
 namespace Direct
 namespace Orbit

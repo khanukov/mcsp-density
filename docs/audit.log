@@ -1,0 +1,349 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+✔ [2113/2147] Built MCSP.Direct.Machine
+✔ [2114/2147] Built MCSP.Direct.Counting
+✔ [2115/2147] Built MCSP.Direct.Loaded
+✔ [2116/2147] Built MCSP.Direct.Partition
+✔ [2117/2147] Built MCSP.Direct.Encoding
+✔ [2118/2147] Built MCSP.Direct.Touch
+✔ [2119/2147] Built MCSP.Direct.Finite
+✔ [2120/2147] Built MCSP.Direct.Circuit
+✔ [2121/2147] Built MCSP.Direct.CircuitInterface
+✔ [2122/2147] Built MCSP.Direct.Arithmetic
+✔ [2123/2147] Built MCSP.Direct.Source
+✔ [2124/2147] Built MCSP.Direct.Main
+✔ [2125/2147] Built MCSP.Direct.Address
+✔ [2126/2147] Built MCSP.Direct.Matrix
+✔ [2127/2147] Built MCSP.Direct.Asymptotic
+✔ [2128/2147] Built MCSP.Direct.Mux
+✔ [2129/2147] Built MCSP.Direct.Rate
+✔ [2130/2147] Built MCSP.Direct.Orbit
+✔ [2131/2147] Built MCSP.Direct.Bound
+✔ [2132/2147] Built MCSP.Direct.OrbitMatrix
+✔ [2133/2147] Built MCSP.Direct.Limits
+✔ [2134/2147] Built MCSP.Direct.OrbitCircuit
+✔ [2135/2147] Built MCSP.Direct.OrbitRate
+✔ [2136/2147] Built MCSP.Direct.Full
+✔ [2137/2147] Built MCSP.Direct.Probability
+✔ [2138/2147] Built MCSP.Direct.LoadedCount
+✔ [2139/2147] Built MCSP.Direct.Noise
+✔ [2140/2147] Built MCSP.Direct.Thin
+✔ [2141/2147] Built MCSP.Direct.LoadedRate
+✔ [2142/2147] Built MCSP.Direct.Tolerant
+✔ [2143/2147] Built MCSP.Direct.LoadedFull
+✔ [2144/2147] Built MCSP.Direct.LoadedProbability
+✔ [2145/2147] Built MCSP.Direct.Publication
+✔ [2146/2147] Built MCSP
+Build completed successfully.
+'Direct.yes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.choose_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.productBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.codedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.narrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.ports_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.marks_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.serial_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.serial_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.block_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.touches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.total_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.originalBy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.finiteBy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.lowerBy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fieldBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fieldTimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.yesSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.description_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.tabulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.cubeStep' depends on axioms: [propext]
+'Direct.Orbit.coverResidue' depends on axioms: [propext, Quot.sound]
+'Direct.Orbit.coverBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.evaluateBuild' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.growthAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.Ready.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.Ready.le' depends on axioms: [propext]
+'Direct.Orbit.supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Orbit.finiteTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullRoundedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullHard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullRoundedMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.fullSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.FullTail.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.weave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.paste' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.pick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.smallClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.loadedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.coreScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.fromGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.roundedTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.mcsp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Loaded.roundedMCSP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.flip_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.mem_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.room' depends on axioms: [propext]
+'Direct.Gap.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.withSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.Result.hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.hardest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.Result.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Direct.Gap.publication' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Direct.dyadic : ℝ → ℕ → ℕ :=
+fun μ n => 2 ^ ⌊μ * ↑n⌋₊
+def Direct.threshold : ℝ → ℕ → ℕ :=
+fun μ n => ⌊2 ^ (μ * ↑n)⌋₊
+structure Direct.Machine (Q Γ : Type) : Type
+number of parameters: 2
+fields:
+  Direct.Machine.blankSymbol : Γ
+  Direct.Machine.start : Q
+  Direct.Machine.final : Q → Prop
+  Direct.Machine.step : Q → Option Bool → Γ → Q → Γ → Bool → Option Bool → Prop
+constructor:
+  Direct.Machine.mk {Q Γ : Type} (blankSymbol : Γ) (start : Q) (final : Q → Prop)
+    (step : Q → Option Bool → Γ → Q → Γ → Bool → Option Bool → Prop) : Direct.Machine Q Γ
+structure Direct.Run {Γ Q : Type} {N : ℕ} (M : Direct.Machine Q Γ) (x : Direct.Word N) (T : ℕ) (a : Direct.Path Q Γ) :
+  Prop
+number of parameters: 7
+fields:
+  Direct.Run.start : a.q 0 = M.start
+  Direct.Run.zero : a.p 0 = 0
+  Direct.Run.home : a.h 0 = 0
+  Direct.Run.blank : ∀ (i : ℕ), a.tape 0 i = M.blankSymbol
+  Direct.Run.next : ∀ t < T,
+      ∃ adv dir,
+        M.step (a.q t) (Direct.symbol x (a.p t)) (a.tape t (a.h t)) (a.q (t + 1)) (a.tape (t + 1) (a.h t)) adv dir ∧
+          a.h (t + 1) = Direct.move (a.h t) dir ∧ a.p (t + 1) = min N (a.p t + if adv = true then 1 else 0)
+  Direct.Run.idle : ∀ t < T, ∀ (i : ℕ), i ≠ a.h t → a.tape (t + 1) i = a.tape t i
+  Direct.Run.accept : M.final (a.q T)
+constructor:
+  Direct.Run.mk {Γ Q : Type} {N : ℕ} {M : Direct.Machine Q Γ} {x : Direct.Word N} {T : ℕ} {a : Direct.Path Q Γ}
+    (start : a.q 0 = M.start) (zero : a.p 0 = 0) (home : a.h 0 = 0) (blank : ∀ (i : ℕ), a.tape 0 i = M.blankSymbol)
+    (next :
+      ∀ t < T,
+        ∃ adv dir,
+          M.step (a.q t) (Direct.symbol x (a.p t)) (a.tape t (a.h t)) (a.q (t + 1)) (a.tape (t + 1) (a.h t)) adv dir ∧
+            a.h (t + 1) = Direct.move (a.h t) dir ∧ a.p (t + 1) = min N (a.p t + if adv = true then 1 else 0))
+    (idle : ∀ t < T, ∀ (i : ℕ), i ≠ a.h t → a.tape (t + 1) i = a.tape t i) (accept : M.final (a.q T)) :
+    Direct.Run M x T a
+def Direct.fast : {Γ Q : Type} → {N : ℕ} → Direct.Machine Q Γ → ℕ → Direct.Word N → Prop :=
+fun {Γ Q} {N} M L x => ∃ t ≤ L, ∃ a, Direct.Run M x t a
+def Direct.Gap.close : (n : ℕ) → ℕ → ℕ → Finset (Direct.Word (2 ^ n)) :=
+fun n t r =>
+  Finset.image (fun z => Direct.Gap.flip z.2 z.1) (Direct.yes (Direct.binaryAddress n) t ×ˢ Direct.Gap.masks (2 ^ n) r)
+def Direct.Gap.ceiling : ℕ → ℕ :=
+fun n => 2 ^ n / (64 * n)
+def Direct.Gap.outer : (n : ℕ) → Finset (Direct.Word (2 ^ n)) :=
+fun n => Direct.Gap.close n (Direct.Gap.ceiling n) (2 ^ n / 4)
+def Direct.Gap.Solves : {Q Γ : Type} → Direct.Machine Q Γ → ℕ → ℕ → ℕ → Prop :=
+fun {Q Γ} M n s r =>
+  (∀ y ∈ Direct.Gap.close n s r, Direct.accepts M y) ∧
+    ∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y → y ∈ Direct.Gap.outer n
+def Direct.Gap.Thin : {N : ℕ} → ℕ → Finset (Direct.Word N) → Prop :=
+fun {N} u B => B.card ^ u * 2 ^ N ≤ 2 ^ (u * N)
+def Direct.Gap.Density : (ℕ → ℕ) → ℕ → Prop :=
+fun S c =>
+  ∀ (g u A : ℕ),
+    0 < g →
+      0 < u →
+        ∃ C,
+          0 < C ∧
+            ∀ᶠ (n : ℕ) in Filter.atTop,
+              ∀ {Q Γ : Type} [inst : Fintype Q] [inst_1 : Fintype Γ] (M : Direct.Machine Q Γ),
+                Fintype.card Q ≤ 2 ^ n →
+                  Fintype.card Γ ≤ 2 ^ g →
+                    ∀ (B : Finset (Direct.Word (2 ^ n))),
+                      Direct.Gap.Thin u B →
+                        (∀ (y : Direct.Word (2 ^ n)), Direct.fast M (2 ^ n * S n / C + 2 ^ n) y → y ∈ B) →
+                          ∀ (e : Finset (Fin (2 ^ n))),
+                            {a |
+                                    Direct.fast M (2 ^ n * S n / C)
+                                      (Direct.Gap.flip e (Direct.Orbit.samples n (S n) (n / c) a))}.card *
+                                (2 ^ n) ^ A ≤
+                              Fintype.card (Direct.Orbit.Seed n (S n) (n / c))
+def Direct.Gap.Result : (ℕ → ℕ) → ℕ → Prop :=
+fun S c =>
+  ∀ (g A : ℕ),
+    0 < g →
+      ∃ C,
+        0 < C ∧
+          ∀ᶠ (n : ℕ) in Filter.atTop,
+            S n ≤ Direct.Gap.ceiling n ∧
+              (∃ y, y ∉ Direct.Gap.outer n) ∧
+                ∀ {Q Γ : Type} [inst : Fintype Q] [inst_1 : Fintype Γ] (M : Direct.Machine Q Γ),
+                  Fintype.card Q ≤ 2 ^ n →
+                    Fintype.card Γ ≤ 2 ^ g →
+                      (∀ (y : Direct.Word (2 ^ n)),
+                          Direct.fast M (2 ^ n * S n / C + 2 ^ n) y → y ∈ Direct.Gap.outer n) →
+                        ∀ (e : Finset (Fin (2 ^ n))),
+                          (∀ (a : Direct.Orbit.Seed n (S n) (n / c)),
+                              Direct.Gap.flip e (Direct.Orbit.samples n (S n) (n / c) a) ∈
+                                Direct.Gap.close n (S n) e.card) ∧
+                            {a |
+                                    Direct.fast M (2 ^ n * S n / C)
+                                      (Direct.Gap.flip e (Direct.Orbit.samples n (S n) (n / c) a))}.card *
+                                (2 ^ n) ^ A ≤
+                              Fintype.card (Direct.Orbit.Seed n (S n) (n / c))
+def Direct.Gap.Hard : (ℕ → ℕ) → Prop :=
+fun S =>
+  ∀ (g : ℕ),
+    0 < g →
+      ∃ C,
+        0 < C ∧
+          ∀ᶠ (n : ℕ) in Filter.atTop,
+            ∀ {Q Γ : Type} [inst : Fintype Q] [inst_1 : Fintype Γ] (M : Direct.Machine Q Γ),
+              Fintype.card Q ≤ 2 ^ n →
+                Fintype.card Γ ≤ 2 ^ g →
+                  ∀ r ≤ 2 ^ n / 4,
+                    Direct.Gap.Solves M n (S n) r →
+                      ∀ (e : Finset (Fin (2 ^ n))),
+                        e.card ≤ r →
+                          ∃ x ∈ Direct.yes (Direct.binaryAddress n) (S n),
+                            Direct.accepts M (Direct.Gap.flip e x) ∧
+                              ∀ (t : ℕ) (a : Direct.Path Q Γ),
+                                Direct.Run M (Direct.Gap.flip e x) t a → 2 ^ n * S n < C * t
+Direct.yes_iff {N n m : ℕ} (A : Direct.Address N n) (x : Direct.Word N) :
+  x ∈ Direct.yes A m ↔ ∃ j ≤ m, ∃ s, Direct.Build (Direct.init A) j s ∧ (fun i => Direct.bit (x i)) ∈ s
+Direct.Orbit.coverBounded {d v : ℕ} (hd : 0 < d) (wide : Direct.Orbit.stride d * 4 ^ d + 3 ≤ v) {e : ℕ}
+  (he : e < v * d ^ 3) : ∃ j i, ∃ t < d, e = Direct.Orbit.base d i * 4 ^ t + Direct.Orbit.shift d j
+Direct.Orbit.source {n S d : ℕ} (h : Direct.Orbit.Ready n S d) :
+  ∃ X,
+    (∀ (a : Direct.Orbit.Seed n S d), X a ∈ Direct.yes (Direct.binaryAddress n) S) ∧
+      Direct.Spread X (Direct.Few (2 ^ n.log2) (Direct.Orbit.length n S d)) (Fintype.card (Direct.Orbit.Seed n S d)) ∧
+        ∃ B g, (∀ (i : Fin n), B i = g ^ ↑i) ∧ X = Direct.blockTable B ⋯
+Direct.Gap.mem_close {n t r : ℕ} (y : Direct.Word (2 ^ n)) :
+  y ∈ Direct.Gap.close n t r ↔ ∃ x ∈ Direct.yes (Direct.binaryAddress n) t, (Direct.Gap.errors x y).card ≤ r
+Direct.Gap.density {S : ℕ → ℕ} {μ : ℝ} {c : ℕ} (hp : 0 < μ) (hu : μ < 1)
+  (bounds : ∀ (n : ℕ), (2 ^ μ) ^ n ≤ 2 * ↑(S n) ∧ ↑(S n) ≤ (2 ^ μ) ^ n) (hc : 2 / μ < ↑c) : Direct.Gap.Density S c
+Direct.Gap.both {μ : ℝ} {c : ℕ} (hp : 0 < μ) (hu : μ < 1) (hc : 2 / μ < ↑c) :
+  Direct.Gap.Result (Direct.dyadic μ) c ∧ Direct.Gap.Result (Direct.threshold μ) c
+Direct.Gap.Result.probability {S : ℕ → ℕ} {c : ℕ} (h : Direct.Gap.Result S c) (g : ℕ) (hg : 0 < g) (A : ℝ) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ∀ {Q Γ : Type} [inst : Fintype Q] [inst_1 : Fintype Γ] (M : Direct.Machine Q Γ),
+          Fintype.card Q ≤ 2 ^ n →
+            Fintype.card Γ ≤ 2 ^ g →
+              (∀ (y : Direct.Word (2 ^ n)), Direct.fast M (2 ^ n * S n / C + 2 ^ n) y → y ∈ Direct.Gap.outer n) →
+                ∀ (e : Finset (Fin (2 ^ n))),
+                  ↑{a |
+                            Direct.fast M (2 ^ n * S n / C)
+                              (Direct.Gap.flip e (Direct.Orbit.samples n (S n) (n / c) a))}.card /
+                      ↑(Fintype.card (Direct.Orbit.Seed n (S n) (n / c))) ≤
+                    (2 ^ n) ^ (-A)
+Direct.Gap.hardest {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  Direct.Gap.Hard (Direct.dyadic μ) ∧ Direct.Gap.Hard (Direct.threshold μ)
+structure Direct.Loaded.TM (Q Γ : Type) : Type
+number of parameters: 2
+fields:
+  Direct.Loaded.TM.init : Option Bool → Γ
+  Direct.Loaded.TM.start : Q
+  Direct.Loaded.TM.final : Q → Prop
+  Direct.Loaded.TM.step : Q → Γ → Q → Γ → Option Bool → Prop
+constructor:
+  Direct.Loaded.TM.mk {Q Γ : Type} (init : Option Bool → Γ) (start : Q) (final : Q → Prop)
+    (step : Q → Γ → Q → Γ → Option Bool → Prop) : Direct.Loaded.TM Q Γ
+inductive Direct.Loaded.Exec : {Q Γ : Type} → Direct.Loaded.TM Q Γ → Q → ℕ → (ℕ → Γ) → ℕ → Direct.Loaded.Log Q → Prop
+number of parameters: 3
+constructors:
+Direct.Loaded.Exec.stop : ∀ {Q Γ : Type} {M : Direct.Loaded.TM Q Γ} {q : Q} {i : ℕ} {X : ℕ → Γ},
+  M.final q → Direct.Loaded.Exec M q i X 0 fun x => []
+Direct.Loaded.Exec.next : ∀ {Q Γ : Type} {M : Direct.Loaded.TM Q Γ} {q : Q} {i : ℕ} {X : ℕ → Γ} {r : Q} {a : Γ}
+  {dir : Option Bool} {t : ℕ} {l : Direct.Loaded.Log Q},
+  M.step q (X i) r a dir →
+    Direct.Loaded.Exec M r (Direct.move i dir) (Function.update X i a) t l →
+      Direct.Loaded.Exec M q i X (t + 1) (Direct.Loaded.record i (Direct.move i dir) r l)
+def Direct.Loaded.Tail : (ℕ → ℕ) → ℕ → Prop :=
+fun S c =>
+  ∀ {Q Γ : Type} [inst : Fintype Q] (M : Direct.Loaded.TM Q Γ),
+    ∃ C,
+      0 < C ∧
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          (∀ (y : Direct.Word (2 ^ n)), Direct.Loaded.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+            {a | Direct.Loaded.fast M (2 ^ n * n * S n / C) (Direct.Orbit.samples n (S n) (n / c) a)}.card *
+                2 ^ ((Direct.Loaded.bitsPerCore n (S n) (n / c) + 1) / 2) ≤
+              Fintype.card (Direct.Orbit.Seed n (S n) (n / c))
+def Direct.Loaded.Hard : {Q Γ : Type} → Direct.Loaded.TM Q Γ → (ℕ → ℕ) → Prop :=
+fun {Q Γ} M S =>
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.Loaded.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+          ∃ y ∈ Direct.yes (Direct.binaryAddress n) (S n),
+            Direct.Loaded.accepts M y ∧
+              ∀ (t : ℕ) (l : Direct.Loaded.Log Q), Direct.Loaded.run M y t l → 2 ^ n * n * S n < C * t
+Direct.Loaded.mcsp {Q Γ : Type} [Fintype Q] (M : Direct.Loaded.TM Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  Direct.Loaded.Hard M (Direct.dyadic μ)
+Direct.Loaded.roundedMCSP {Q Γ : Type} [Fintype Q] (M : Direct.Loaded.TM Q Γ) {μ : ℝ} (hp : 0 < μ) (hu : μ < 1) :
+  Direct.Loaded.Hard M (Direct.threshold μ)
+Direct.Loaded.probability {S : ℕ → ℕ} {μ : ℝ} {c : ℕ} (hp : 0 < μ) (hu : μ < 1)
+  (bounds : ∀ (n : ℕ), (2 ^ μ) ^ n ≤ 2 * ↑(S n) ∧ ↑(S n) ≤ (2 ^ μ) ^ n) (hc : 2 / μ < ↑c) {Q Γ : Type} [Fintype Q]
+  (M : Direct.Loaded.TM Q Γ) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        (∀ (y : Direct.Word (2 ^ n)), Direct.Loaded.accepts M y → y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+          ↑{a | Direct.Loaded.fast M (2 ^ n * n * S n / C) (Direct.Orbit.samples n (S n) (n / c) a)}.card /
+              ↑(Fintype.card (Direct.Orbit.Seed n (S n) (n / c))) ≤
+            2 ^ (-(↑n * ↑(S n) / (2 * ↑(Direct.Loaded.loss (2 * c)))))
+Direct.Gap.simultaneous {S : ℕ → ℕ} {μ : ℝ} {c : ℕ} {Q Γ P Δ : Type} [Fintype Q] [Fintype Γ] [Fintype P]
+  (M : Direct.Machine Q Γ) (D : Direct.Loaded.TM P Δ) (hp : 0 < μ) (hu : μ < 1)
+  (bounds : ∀ (n : ℕ), (2 ^ μ) ^ n ≤ 2 * ↑(S n) ∧ ↑(S n) ≤ (2 ^ μ) ^ n) (hc : 2 / μ < ↑c) :
+  ∃ C K,
+    0 < C ∧
+      0 < K ∧
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          (∀ (y : Direct.Word (2 ^ n)), Direct.accepts M y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+            (∀ (y : Direct.Word (2 ^ n)), Direct.Loaded.accepts D y ↔ y ∈ Direct.yes (Direct.binaryAddress n) (S n)) →
+              ∃ a,
+                let y := Direct.Orbit.samples n (S n) (n / c) a;
+                y ∈ Direct.yes (Direct.binaryAddress n) (S n) ∧
+                  Direct.accepts M y ∧
+                    Direct.Loaded.accepts D y ∧
+                      (∀ (t : ℕ) (p : Direct.Path Q Γ), Direct.Run M y t p → 2 ^ n * S n < C * t) ∧
+                        ∀ (t : ℕ) (p : Direct.Loaded.Log P), Direct.Loaded.run D y t p → 2 ^ n * n * S n < K * t
+Direct.Gap.publication {μ : ℝ} {c : ℕ} (hp : 0 < μ) (hu : μ < 1) (hc : 2 / μ < ↑c) :
+  (Direct.Gap.Density (Direct.dyadic μ) c ∧
+      Direct.Gap.Result (Direct.dyadic μ) c ∧
+        Direct.Gap.Hard (Direct.dyadic μ) ∧ Direct.Loaded.Tail (Direct.dyadic μ) c) ∧
+    Direct.Gap.Density (Direct.threshold μ) c ∧
+      Direct.Gap.Result (Direct.threshold μ) c ∧
+        Direct.Gap.Hard (Direct.threshold μ) ∧ Direct.Loaded.Tail (Direct.threshold μ) c
+Audited 88 named declarations
+Full proof import check passed. No rank modules imported.
+Replaying 734 safe constants in 34 project modules, 512 excluded
+Kernel replay passed

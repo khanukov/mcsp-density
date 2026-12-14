@@ -1,23 +1,21 @@
 cff-version: 1.2.0
-message: "Please cite this research artifact by version and describe its verification scope."
-title: "Block independence and time lower bounds for small-threshold MCSP"
+message: "Please identify the review draft by version and commit when discussing this work."
+title: "Time lower bounds for Gap-MCSP with Hamming errors"
 type: software
-version: "0.4.0"
+version: "0.5.0-rc1"
 authors:
   - family-names: Khanukov
     given-names: Dmitry
 repository-code: "https://github.com/khanukov/mcsp-density"
+url: "https://github.com/khanukov/mcsp-density/tree/verified-gap-review"
 abstract: >-
-  Exact small-threshold MCSP with one work tape and a separate one-way input.
-  Lean 4 verifies the full Omega(N S) time lower bound and the inverse-polynomial
-  exception probability for both threshold roundings. A Frobenius exponent
-  cover and binary matrix synthesis avoid any multiplication-rank hypothesis.
-  For input initially on the only tape Lean proves Omega(N S log N) with
-  exponentially small exceptional probability. The matching source-specific
-  upper bound in this model for rational exponents is partially formalized.
+  Lean proofs for nondeterministic time lower bounds in two tape models.
+  The stream theorem permits a Hamming promise, a larger outer circuit
+  threshold and length-dependent finite control. The loaded-tape theorem
+  concerns exact MCSP. An accompanying manuscript gives both proofs.
 keywords:
-  - circuit complexity
   - minimum circuit size problem
   - one-tape Turing machines
   - bounded independence
+  - circuit complexity
   - Lean 4
